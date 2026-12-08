@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aktiviti Bahasa Melayu Komunikasi</title>
+<base target="_top">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly university workbook — clear, encouraging, bilingual Malay/Thai.
+   IDEA: a lesson workbook: maroon cover band with unit tabs, each page an activity sheet.
+   PICTURE: the live activity itself (map, clock, shapes, tiles) at the top of each sheet.
+   COLOUR and TYPE: songket maroon field, white pages, saffron accent; Anuphan titles, IBM Plex Sans Thai body.
+   LAYOUT: cover band + scrolling unit tabs, then activity tabs and one large activity card. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#171012);--ink:light-dark(#1f1418,#f4ecee);--mut:light-dark(#6b5a60,#b9a8ad);
+--band:light-dark(#6e1a37,#3b0e1e);--bandink:#fff;--soft:light-dark(#f8eef1,#241619);--line:light-dark(#e6d3d9,#3d2a30);
+--acc:#f2b705;--ok:light-dark(#1d7f4a,#4fcf86);--okbg:light-dark(#e5f5ec,#11301f);--bad:light-dark(#b8322a,#ff7b70);--badbg:light-dark(#fbe7e5,#3a1714);
+--card:light-dark(#ffffff,#1f1518);--road:light-dark(#cfc4c7,#4a3a40);--brand:light-dark(#6e1a37,#e07a9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+.band{background:var(--band);color:var(--bandink);padding:clamp(22px,3.5vw,44px) max(5vw,16px) 0}
+.band h1{font-size:clamp(28px,4.4vw,46px)}
+.band p{margin:.4em 0 0;opacity:.85;max-width:70ch}
+.units{display:flex;gap:8px;overflow-x:auto;padding:22px 0 0;scrollbar-width:thin}
+.units button{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 16px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-align:left;min-height:44px}
+.units button b{display:block;font-family:Anuphan;font-size:15px}.units button span{font-size:13px;opacity:.8}
+.units button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.units button[aria-selected=true] span{opacity:.7}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 60px}
+.uhead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:16px}
+.uhead h2{font-size:clamp(24px,3vw,34px)}.uhead p{margin:0;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.acts button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+.acts button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#1a0b10);font-weight:600}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,32px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.top h3{font-size:22px}.inst{color:var(--mut);margin:0 0 16px;max-width:75ch}
+.score{background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.btn{border:0;background:var(--brand);color:light-dark(#fff,#1a0b10);padding:10px 18px;border-radius:12px;cursor:pointer;min-height:44px;font-weight:600}
+.btn.g{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tile{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;text-align:left}
+.tile:hover{border-color:var(--brand)}
+.tile.sel{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 30%,transparent)}
+.tile.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);cursor:default}
+.tile.bad{background:var(--badbg);border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+.fb.info{display:block;background:var(--soft)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}
+.match .col{display:grid;gap:10px;align-content:start}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.bin{border:2px dashed var(--line);border-radius:14px;padding:12px;min-height:120px;cursor:pointer;background:var(--soft)}
+.bin h4{margin:0 0 8px;font-family:Anuphan;font-size:16px}.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--okbg);color:var(--ok);border-radius:8px;padding:3px 9px;font-size:14px}
+.q{font-size:clamp(19px,2.4vw,24px);font-weight:600;margin:0 0 6px}
+.qth{color:var(--mut);margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.build{min-height:62px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;background:var(--soft)}
+.build.lines,.pool.lines{flex-direction:column}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.flash{perspective:1000px;max-width:520px;margin:0 auto}
+.fc{height:240px;position:relative;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.f{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;text-align:center;padding:20px;font-family:Anuphan;font-size:clamp(26px,4vw,36px)}
+.fc .a{background:var(--band);color:#fff}.fc .b{background:var(--soft);transform:rotateY(180deg)}
+.fc small{display:block;font-family:"IBM Plex Sans Thai";font-size:14px;opacity:.75;margin-top:8px}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.letters .tile{width:48px;text-align:center;font-weight:600;font-size:20px;padding:8px 0;text-transform:lowercase}
+.ans{font-size:30px;font-weight:700;letter-spacing:.12em;text-align:center;min-height:48px;margin:14px 0;font-family:Anuphan}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig svg{width:100%;height:auto;display:block}
+.log{background:var(--soft);border-radius:12px;padding:12px 16px;min-height:80px}
+.log ol{margin:0;padding-left:20px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.f input,label.f select{font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.out{font-size:18px;line-height:1.8;background:var(--soft);border-radius:14px;padding:18px 20px}
+.spk{border:0;background:var(--soft);border-radius:999px;width:44px;height:44px;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle}
+.spk svg{width:20px;height:20px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+.dir{display:flex;gap:6px;flex-wrap:wrap}
+.stu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:24px}.stx{grid-column:1/-1;margin:0;font-size:13px;color:var(--mut)}
+.idc{background:var(--soft);border-radius:12px;padding:12px 16px;margin:10px 0 14px;line-height:1.7}
+.units .sumtab{background:var(--acc);color:#2a1a00}.units .sumtab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tot{display:flex;flex-wrap:wrap;gap:16px 48px;margin:6px 0 12px}.big{font:700 clamp(40px,6vw,56px)/1 Anuphan;color:var(--brand)}
+.meter{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:16px}.meter i{display:block;height:100%;background:var(--brand)}
+table.sum{width:100%;border-collapse:collapse;font-size:15px}table.sum th,table.sum td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.sum .nm{text-align:right;white-space:nowrap}table.sum .ut td{font-weight:700;background:var(--soft)}table.sum tfoot td{font-size:17px}
+.bar{display:inline-block;width:60px;height:8px;border-radius:9px;background:var(--soft);margin-right:8px;vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+@media(max-width:600px){.bar{display:none}table.sum{font-size:13px}table.sum th,table.sum td{padding:7px 5px}}
+.mini{grid-column:1/-1;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.mini .hd{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:10px}.mini .hd b{font-family:Anuphan;font-size:17px}
+.mini .pc{font:700 30px/1 Anuphan;color:var(--brand)}
+.ug{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ug button{border:1.5px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;min-height:44px;font-size:13px}
+.ug button b{display:block;font-size:14px}.ug .m{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}.ug .m i{display:block;height:100%;background:var(--ok)}
+.praise{font-size:18px}.fb.pop{animation:pop .45s}@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.why{display:block;margin-top:6px;color:var(--ink);font-size:15px}
+.srt{border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 64px 72px 120px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:var(--card);padding:9px 14px;text-align:left;font-size:15px;min-height:44px;cursor:pointer}
+.sr:hover{background:var(--soft)}.sr.sh{border-top:0;font-weight:600;font-size:13px;color:var(--mut);cursor:default;background:var(--card)}
+.sr.ut{background:var(--soft);font-weight:700}.sr.tf{font-size:16px;cursor:default}.sr .an{padding-left:18px}
+.sr .nm{text-align:right;white-space:nowrap}.sr .na{grid-column:2/-1;color:var(--mut);font-size:13px}
+.mb{display:inline-block;width:46px;height:7px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle;margin-right:6px}.mb i{display:block;height:100%;background:var(--ok)}
+@media(max-width:600px){.sr{grid-template-columns:minmax(0,1fr) 44px 52px 64px;padding:8px 10px;font-size:14px;gap:6px}.sr .an{padding-left:10px}.mb{display:none}}
+.notes{max-width:900px}.ns{padding:18px 0;border-top:1px solid var(--line);scroll-margin-top:16px}.ns:first-child{border-top:0;padding-top:0}
+.ns h4{font-family:Anuphan;font-size:21px;margin:0 0 10px;color:var(--brand)}.ns h5.sub{font-family:Anuphan;font-size:16px;margin:14px 0 6px}
+.ns p{margin:6px 0;max-width:75ch}.nl{margin:6px 0;padding-left:22px}.nl li{margin:4px 0}
+table.nt{border-collapse:collapse;margin:8px 0;min-width:min(100%,420px);font-size:15px}table.nt th{background:var(--band);color:#fff;text-align:left;padding:8px 12px;font-weight:600}
+table.nt td{padding:6px 12px;border-bottom:1px solid var(--line);vertical-align:middle}table.nt tr:nth-child(even) td{background:var(--soft)}
+.ms{font-weight:600}.spk.s{width:34px;height:34px;margin-left:4px;background:transparent;color:var(--brand)}.spk.s svg{width:17px;height:17px}
+.dlg{background:var(--soft);border-radius:14px;padding:12px 16px;margin:10px 0}.dlg h5{margin:0 0 8px;font-family:Anuphan;font-size:16px}.dlg h5:empty{display:none}
+.dlg .ln{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;padding:6px 0;border-top:1px dashed var(--line)}.dlg .ln:first-of-type{border-top:0}
+.dlg .th{display:block;color:var(--mut);font-size:14px}
+.pat{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 12px 12px 0;padding:10px 16px;margin:8px 0;font-weight:500}.pat div{padding:3px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.toc a{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}.toc a:hover{background:var(--line)}
+details.ans{margin:6px 0}details.ans summary{cursor:pointer;color:var(--brand);font-weight:600}
+@media(max-width:600px){.dlg .ln{grid-template-columns:minmax(0,1fr)}table.nt{font-size:14px}table.nt th,table.nt td{padding:6px 8px}}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.btn.send{background:var(--acc);color:#2a1a00;font-size:17px}.sendmsg{font-size:14px}.sendmsg.bad{color:var(--bad)}.sendmsg.ok{color:var(--ok)}
+.tenx{font-size:13px;color:var(--mut);margin:0 0 10px}.pc small{font-size:16px;color:var(--mut)}
+.sendcard{flex:1 1 100%;background:var(--soft);border-radius:14px;padding:14px 16px}.sendcard p{margin:0 0 10px}
+.sf{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.sf b{font-size:18px;overflow-wrap:anywhere}.sf .btn{min-height:36px;padding:6px 12px}
+@media(max-width:600px){.sf{grid-template-columns:minmax(0,1fr) auto}.sf span{grid-column:1/-1;font-size:13px;color:var(--mut)}}
+.acts{display:block}.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin-bottom:14px}
+.md{display:flex;gap:12px;align-items:center;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;cursor:pointer;text-align:left;min-height:60px}
+.md svg{width:26px;height:26px;flex:none}.md b{display:block;font-family:Anuphan;font-size:18px}.md small{display:block;font-size:13px;color:var(--mut)}
+.md[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#1a0b10)}.md[aria-selected=true] small{color:inherit;opacity:.85}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:14px;background:var(--soft)}
+.acts2 button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px 8px 8px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.acts2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-size:13px;font-weight:700}
+.acts2 button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#1a0b10);font-weight:600}.acts2 button[aria-selected=true] .no{background:rgba(255,255,255,.25)}
+@media(max-width:600px){.md{padding:10px 12px;gap:8px}.md b{font-size:16px}}
+#actbar{margin:0 0 14px}.ab{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border:2px solid var(--acc);border-radius:14px;padding:12px 16px;background:var(--card)}
+.abs{font:700 30px/1.1 Anuphan;color:var(--brand)}.abs small{font-size:15px;color:var(--mut)}.btn:disabled.send{opacity:.5}
+.ug8{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 10px}.ug8 div{background:var(--soft);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px}.ug8 b{font-family:Anuphan;font-size:17px;color:var(--brand)}
+.sync{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--okbg);color:var(--ok);border-radius:12px;padding:10px 14px;flex:1 1 100%}.sync.bad{background:var(--badbg);color:var(--bad)}.sync b{font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:600px){.match{gap:8px}.tile{padding:8px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Bahasa Melayu untuk Komunikasi</h1>
+  <p>กิจกรรมเชิงโต้ตอบ รายวิชาภาษามลายูเพื่อการสื่อสาร · หมวดวิชาศึกษาทั่วไป มหาวิทยาลัยราชภัฏยะลา</p>
+  <nav class="units" id="units" role="tablist" aria-label="Unit"></nav>
+</header>
+<main>
+  <section class="stu" aria-label="Maklumat pelajar">
+    <label class="f">ชื่อ-สกุล / Nama penuh<input id="st_n" autocomplete="name" placeholder="เช่น อามีนะห์ ดือราแม"></label>
+    <label class="f">รหัสนักศึกษา / No. pelajar<input id="st_i" inputmode="numeric" placeholder="เช่น 681234567"></label>
+    <label class="f">หลักสูตร / Program<input id="st_p" placeholder="เช่น ค.บ. การสอนภาษามลายู"></label>
+    <p class="stx" id="st_m">กรอกก่อนเริ่มทำ คะแนนทุกกิจกรรมจะบันทึกให้อาจารย์อัตโนมัติ · ดูสรุปคะแนนได้ที่ท้ายหน้า</p>
+  </section>
+  <div class="uhead"><h2 id="uname"></h2><p id="uth"></p></div>
+  <div class="acts" id="acts" role="tablist" aria-label="Aktiviti"></div>
+  <div id="actbar" hidden></div>
+  <section class="card" id="stage"></section>
+  <div class="mini" id="mini" aria-live="polite" style="margin-top:24px"></div>
+  <p class="note">ปุ่มลำโพงใช้เสียงอ่านของเบราว์เซอร์ (ภาษามลายู/อินโดนีเซีย) หากเครื่องไม่มีเสียงภาษานี้ ปุ่มจะไม่มีเสียง</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function say(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);const v=s.getVoices();u.voice=v.find(x=>/^ms/i.test(x.lang))||v.find(x=>/^id/i.test(x.lang))||null;u.lang=u.voice?u.voice.lang:'ms-MY';u.rate=.85;s.speak(u)}catch(e){}}
+const spk=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Dengar">${SPK}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+
+/* ---------- number words ---------- */
+const U=['','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'];
+function W(n){if(n===100)return'seratus';if(n<10)return U[n];if(n===10)return'sepuluh';if(n===11)return'sebelas';if(n<20)return U[n-10]+' belas';const t=n/10|0,r=n%10;return U[t]+' puluh'+(r?' '+U[r]:'')}
+const ORD=n=>n===1?'pertama':'ke'+W(n);
+const ORDTH=['','ที่หนึ่ง','ที่สอง','ที่สาม','ที่สี่','ที่ห้า','ที่หก','ที่เจ็ด','ที่แปด','ที่เก้า','ที่สิบ'];
+
+/* ---------- data ---------- */
+const V2=[['Nama','ชื่อ'],['Asal','บ้านเกิด/แหล่งที่มา'],['Tempat tinggal','ที่อยู่อาศัย'],['Pekerjaan','อาชีพ'],['Hobi','งานอดิเรก'],['Umur','อายุ'],['Sopan','สุภาพ'],['Mesra','เป็นมิตร'],['Perkenalan rasmi','การแนะนำตัวอย่างเป็นทางการ'],['Perkenalan tidak rasmi','การแนะนำตัวอย่างไม่เป็นทางการ'],['Senyuman','รอยยิ้ม'],['Sapaan','คำทักทาย'],['Suasana mesra','บรรยากาศที่เป็นมิตร'],['Keyakinan diri','ความมั่นใจในตัวเอง'],['Imej diri','ภาพลักษณ์ส่วนตัว'],['Hubungan sosial','ความสัมพันธ์ทางสังคม'],['Adab sopan','มารยาทที่ดีงาม'],['Bertutur dengan jelas','พูดอย่างชัดเจน'],['Menundukkan kepala','ก้มศีรษะเล็กน้อย (ให้เกียรติ)'],['Menyebut maklumat asas','กล่าวข้อมูลพื้นฐาน']];
+const V3=[['Memperkenalkan','แนะนำ'],['Rakan','เพื่อน'],['Keluarga','ครอบครัว'],['Ini','นี่คือ (แนะนำบุคคล)'],['Teman sekerja','เพื่อนร่วมงาน'],['Anak','ลูก'],['Ibu bapa','พ่อแม่'],['Adik','น้อง'],['Kakak','พี่สาว'],['Abang','พี่ชาย'],['Majlis rasmi','งานทางการ'],['Suasana santai','บรรยากาศผ่อนคลาย']];
+const FAK={
+'Sains Sosial dan Kemanusiaan':['Bahasa Arab','Bahasa Thai','Bahasa Melayu','Bahasa Cina','Pembangunan Masyarakat','Pentadbiran Awam','Undang-undang','Ilmu Politik Pemerintahan','Bahasa Inggeris','Pendidikan Bahasa Inggeris','Pendidikan Bahasa Thai','Pendidikan Bahasa Melayu','Kajian Sosial','Seni Reka','Reka Bentuk Inovasi Seni Visual','Seni Visual dan Reka Bentuk'],
+'Pendidikan':['Pendidikan Awal Kanak-Kanak','Pendidikan Sekolah Rendah','Pendidikan Kesihatan dan Jasmani','Pendidikan Agama Islam','Bahasa Inggeris dan Teknologi Pendidikan'],
+'Sains dan Teknologi':['Psikologi','Matematik','Sains','Mikrobiologi','Fisik','Kimia','Pendidikan Sains','Sains Komputer','Teknologi Maklumat','Komputer','Sains Alam Sekitar','Sains Perniagaan Kesihatan','Pertanian','Sains dan Teknologi Makanan','Sains Haiwan','Kesihatan Awam'],
+'Sains Pengurusan':['Pengurusan','Pemasaran','Perakaunan','Komputer Perniagaan','Pengurusan Perniagaan Pelancongan','Perniagaan Antarabangsa','Kewangan dan Perbankan','Pengurusan Perniagaan Digital dan Inovasi','Pengurusan Perdagangan Moden']};
+const FAKTH={'Sains Sosial dan Kemanusiaan':'คณะมนุษยศาสตร์และสังคมศาสตร์','Pendidikan':'คณะศึกษาศาสตร์','Sains dan Teknologi':'คณะวิทยาศาสตร์และเทคโนโลยี','Sains Pengurusan':'คณะวิทยาการจัดการ'};
+const DAYS=[['Isnin','วันจันทร์'],['Selasa','วันอังคาร'],['Rabu','วันพุธ'],['Khamis','วันพฤหัสบดี'],['Jumaat','วันศุกร์'],['Sabtu','วันเสาร์'],['Ahad','วันอาทิตย์']];
+const MONTHS=[['Januari','มกราคม'],['Februari','กุมภาพันธ์'],['Mac','มีนาคม'],['April','เมษายน'],['Mei','พฤษภาคม'],['Jun','มิถุนายน'],['Julai','กรกฎาคม'],['Ogos','สิงหาคม'],['September','กันยายน'],['Oktober','ตุลาคม'],['November','พฤศจิกายน'],['Disember','ธันวาคม']];
+const YEARS=[['Tahun ini','ปีนี้'],['Tahun depan','ปีหน้า'],['Tahun lepas','ปีที่แล้ว'],['Abad','ศตวรรษ'],['Dekad','ทศวรรษ (10 ปี)'],['Tahun Hijrah','ปีฮิจเราะห์'],['Tahun Masehi','ปีคริสต์ศักราช']];
+const SHAPES=[['Bulat','กลม'],['Segitiga','สามเหลี่ยม'],['Segi empat sama','สี่เหลี่ยมจัตุรัส'],['Segi empat tepat','สี่เหลี่ยมผืนผ้า'],['Bujur','วงรี'],['Bentuk hati','หัวใจ'],['Bintang','ดาว']];
+const COLORS=[['Merah','สีแดง','#d62828'],['Kuning','สีเหลือง','#f6c90e'],['Hijau','สีเขียว','#2a9d50'],['Biru','สีน้ำเงิน','#1d4fd8'],['Hitam','สีดำ','#111111'],['Putih','สีขาว','#ffffff'],['Jingga','สีส้ม','#f77f00'],['Merah jambu','สีชมพู','#f472b6'],['Ungu','สีม่วง','#7b2cbf'],['Kelabu','สีเทา','#8d8d8d'],['Coklat','สีน้ำตาล','#7f4f24']];
+const STATUS=[['Bujang','โสด'],['Berkahwin','แต่งงานแล้ว'],['Bercerai','หย่าร้าง'],['Duda','ชายหม้าย'],['Janda','หญิงหม้าย'],['Bertunang','หมั้น']];
+const DAPUR=[['periuk','หม้อ'],['kuali','กระทะ'],['sudu','ช้อน'],['garpu','ส้อม'],['pisau','มีด'],['senduk','ทัพพี'],['cawan','ถ้วย'],['pinggan','จาน'],['dapur gas','เตาแก๊ส'],['peti sejuk','ตู้เย็น']];
+const PERABOT=[['kerusi','เก้าอี้'],['meja','โต๊ะ'],['katil','เตียงนอน'],['almari','ตู้เสื้อผ้า'],['rak buku','ชั้นวางหนังสือ'],['sofa','โซฟา'],['langsir','ผ้าม่าน'],['cermin','กระจก']];
+const ALAT=[['pensel','ดินสอ'],['pen','ปากกา'],['pembaris','ไม้บรรทัด'],['pemadam','ยางลบ'],['buku nota','สมุดโน้ต'],['pembuka surat','ที่เปิดจดหมาย'],['klip kertas','คลิปหนีบกระดาษ'],['gam','กาว']];
+const SCR=[['pisau','มีด'],['periuk','หม้อ'],['pengisar','เครื่องปั่น'],['singki','อ่างล้างจาน'],['peti sejuk','ตู้เย็น'],['tapis','ที่กรอง'],['sudip','ตะหลิว'],['sudu','ช้อน'],['garpu','ส้อม'],['cawan','ถ้วย'],['mangkuk','ชาม'],['pinggan','จาน'],['lesung','ครก'],['kuali','กระทะ'],['jag','เหยือก'],['senduk','ทัพพี'],['teko','กาน้ำ'],['ketuhar','เตาอบ'],['straw','หลอด']];
+const ARAH=[['Utara','ทิศเหนือ'],['Selatan','ทิศใต้'],['Timur','ทิศตะวันออก'],['Barat','ทิศตะวันตก'],['di hadapan','ข้างหน้า'],['di belakang','ข้างหลัง'],['ke kiri','ไปทางซ้าย'],['ke kanan','ไปทางขวา'],['di sini','ที่นี่'],['di sana','ที่นั่น'],['di seberang','ตรงข้าม'],['Jalan terus','ไปตรง'],['Belok kiri','เลี้ยวซ้าย'],['Belok kanan','เลี้ยวขวา'],['Pusing balik','เลี้ยวกลับ'],['Bulatan','วงเวียน'],['Simpang tiga','สามแยก'],['Simpang empat','สี่แยก'],['Selekoh','ทางโค้ง'],['Lampu isyarat','ไฟจราจร'],['Lintasan zebra','ทางม้าลาย'],['Jambatan','สะพาน'],['Jejantas','สะพานลอย'],['Lorong','ซอย'],['Lebuh raya','ทางด่วน']];
+
+
+/* YRU faculties & bachelor programmes (from yru.ac.th/th/faculty-and-organization); Malay names are translations */
+const YRU=[
+['Pendidikan','คณะครุศาสตร์',[['ค.บ. การศึกษาปฐมวัย','Pendidikan Awal Kanak-Kanak'],['ค.บ. การประถมศึกษา','Pendidikan Sekolah Rendah'],['ค.บ. พลศึกษาและสุขศึกษา','Pendidikan Jasmani dan Pendidikan Kesihatan'],['ค.บ. ภาษาอังกฤษและเทคโนโลยีการศึกษา','Bahasa Inggeris dan Teknologi Pendidikan'],['ค.บ. การสอนอิสลามศึกษา','Pengajaran Pengajian Islam'],['ศศ.บ. อิสลามศึกษา','Pengajian Islam'],['ศศ.บ. การดูแลและพัฒนาเด็กปฐมวัย','Penjagaan dan Perkembangan Awal Kanak-Kanak']]],
+['Sains Sosial dan Kemanusiaan','คณะมนุษยศาสตร์และสังคมศาสตร์',[['ศศ.บ. ภาษาไทย','Bahasa Thai'],['ศศ.บ. ภาษาอังกฤษ','Bahasa Inggeris'],['ศศ.บ. ภาษามลายูเพื่อธุรกิจ','Bahasa Melayu untuk Perniagaan'],['ศศ.บ. ภาษาจีน','Bahasa Cina'],['ศศ.บ. ภาษาอาหรับเพื่อธุรกิจสุขภาพและการท่องเที่ยว','Bahasa Arab untuk Perniagaan Kesihatan dan Pelancongan'],['ศศ.บ. การจัดการสารสนเทศภาครัฐและเอกชน','Pengurusan Maklumat Sektor Awam dan Swasta'],['ศศ.บ. นวัตกรรมการพัฒนาชุมชน','Inovasi Pembangunan Masyarakat'],['รป.บ. รัฐประศาสนศาสตร์','Pentadbiran Awam'],['ร.บ. การปกครองและกฎหมายมหาชน','Pemerintahan dan Undang-undang Awam'],['น.บ. นิติศาสตร์','Undang-undang'],['ศป.บ. ออกแบบสร้างสรรค์','Reka Bentuk Kreatif'],['ค.บ. ภาษาไทย','Pendidikan Bahasa Thai'],['ค.บ. ภาษาอังกฤษ','Pendidikan Bahasa Inggeris'],['ค.บ. สังคมศึกษา','Pendidikan Kajian Sosial'],['ค.บ. การสอนภาษามลายู','Pengajaran Bahasa Melayu'],['ค.บ. ศิลปศึกษา','Pendidikan Seni']]],
+['Sains, Teknologi dan Pertanian','คณะวิทยาศาสตร์เทคโนโลยีและการเกษตร',[['วท.บ. ฟิสิกส์ประยุกต์','Fizik Gunaan'],['วท.บ. ชีววิทยาประยุกต์','Biologi Gunaan'],['วท.บ. จุลชีววิทยาทางการแพทย์และอุตสาหกรรม','Mikrobiologi Perubatan dan Industri'],['วท.บ. เคมีประยุกต์','Kimia Gunaan'],['วท.บ. วิทยาการคอมพิวเตอร์และเทคโนโลยีดิจิทัล','Sains Komputer dan Teknologi Digital'],['วท.บ. เทคโนโลยีสารสนเทศ','Teknologi Maklumat'],['วท.บ. เทคโนโลยีการผลิตพืชและธุรกิจเกษตร','Teknologi Pengeluaran Tanaman dan Perniagaan Tani'],['วท.บ. สัตวศาสตร์และธุรกิจปศุสัตว์','Sains Haiwan dan Perniagaan Ternakan'],['วท.บ. การประกอบอาหารฮาลาลและโภชนาการ','Penyediaan Makanan Halal dan Pemakanan'],['วท.บ. พลังงานทดแทน','Tenaga Boleh Baharu'],['วท.บ. นวัตกรรมและธุรกิจอาหาร','Inovasi dan Perniagaan Makanan'],['ค.บ. คณิตศาสตร์','Pendidikan Matematik'],['ค.บ. วิทยาศาสตร์ทั่วไป','Pendidikan Sains Am'],['ค.บ. คอมพิวเตอร์ศึกษา','Pendidikan Komputer']]],
+['Sains Pengurusan','คณะวิทยาการจัดการ',[['นศ.บ. นิเทศศาสตร์ธุรกิจและนวัตกรรมการสื่อสาร','Komunikasi Perniagaan dan Inovasi Komunikasi'],['บธ.บ. การจัดการ','Pengurusan'],['บธ.บ. การตลาด','Pemasaran'],['บช.บ. บัญชี','Perakaunan'],['บธ.บ. คอมพิวเตอร์ธุรกิจและเทคโนโลยีดิจิทัล','Komputer Perniagaan dan Teknologi Digital'],['บธ.บ. ธุรกิจท่องเที่ยว โรงแรมและการจัดงาน','Perniagaan Pelancongan, Perhotelan dan Pengurusan Acara'],['บธ.บ. การจัดการการค้าชายแดนและโลจิสติกส์','Pengurusan Perdagangan Sempadan dan Logistik'],['บธ.บ. การเงินและการลงทุน','Kewangan dan Pelaburan'],['บธ.บ. การจัดการธุรกิจการค้าปลีกสมัยใหม่','Pengurusan Perniagaan Runcit Moden'],['บธ.บ. การจัดการธุรกิจดิจิทัลและนวัตกรรม','Pengurusan Perniagaan Digital dan Inovasi']]],
+['Kesihatan Awam dan Sains Kesihatan Bersekutu','คณะสาธารณสุขศาสตร์และสหเวชศาสตร์',[['ส.บ. สาธารณสุขศาสตร์และธุรกิจสุขภาพ','Kesihatan Awam dan Perniagaan Kesihatan'],['วท.บ. สาธารณสุขศาสตร์ (อนามัยสิ่งแวดล้อม)','Kesihatan Awam (Kesihatan Persekitaran)'],['วท.บ. วิทยาศาสตร์เครื่องสำอาง สุขภาพและการชะลอวัย','Sains Kosmetik, Kesihatan dan Anti-Penuaan']]]];
+/* ---------- student info ---------- */
+const STK=['st_n','st_i','st_p'];
+const stu=()=>Object.fromEntries(STK.map(k=>[k,($('#'+k).value||'').trim()]));
+STK.forEach(k=>{const el=$('#'+k);try{el.value=localStorage.getItem('bmk_'+k)||''}catch(e){}el.oninput=()=>{try{localStorage.setItem('bmk_'+k,el.value)}catch(e){}if(typeof mini==='function'&&typeof UNITS!=='undefined'){mini();actBar();if(typeof profChanged==='function')profChanged()}}});
+const idCard=()=>{const v=stu();if(!v.st_n&&!v.st_i&&!v.st_p)return'<div class="idc">ยังไม่ได้กรอกชื่อ-สกุล รหัสนักศึกษา และหลักสูตร (ช่องด้านบน)</div>';return`<div class="idc"><b>${esc(v.st_n||'-')}</b> · รหัส ${esc(v.st_i||'-')} · ${esc(v.st_p||'-')}<br><span style="font-size:14px">${new Date().toLocaleString('th-TH')}</span></div>`};
+/* ---------- engines ---------- */
+let S={};const stage=()=>$('#stage');
+function head(t,inst,sc=true){return`<div class="top"><h3>${t}</h3>${sc?`<span class="score" id="sc">Betul 0 / 0</span>`:''}</div><p class="inst">${inst}</p>`}
+let REC={};try{REC=JSON.parse(localStorage.getItem('bmk_rec')||'{}')||{}}catch(e){REC={}}
+const saveRec=()=>{try{localStorage.setItem('bmk_rec',JSON.stringify(REC))}catch(e){}};
+function score(ok){S.n=(S.n||0)+1;if(ok)S.k=(S.k||0)+1;if(typeof cu==='number'&&UNITS[cu]){const key=UNITS[cu].m+'|'+UNITS[cu].a[ca].name;const r=REC[key]||(REC[key]={k:0,n:0});r.n++;if(ok)r.k++;saveRec();queueSync(key);mini();actBar()}const e=$('#sc');if(e)e.textContent=`Betul ${S.k||0} / ${S.n}`}
+const fb=(cls,html)=>{const f=$('#fb');f.className='fb '+cls;f.innerHTML=html;if(cls==='ok'){f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}};
+const PR=()=>'<b class="praise">'+pick(['Tahniah! เก่งมาก','Hebat! ยอดเยี่ยมมาก','Bagus sekali! เก่งมาก','Syabas! ตอบถูกต้อง เก่งมาก','Betul! เก่งมากเลย'])+'</b> ';
+const SO=()=>'<b>'+pick(['Belum tepat — ไม่เป็นไรนะ ดูคำอธิบาย','Cuba lagi! ยังไม่ถูก ลองดูคำอธิบาย','Jangan putus asa! ไม่เป็นไร ดูคำอธิบายแล้วลองใหม่นะ'])+'</b><br>';
+
+function flash(a){let i=0,list=shuf(a.data);const r=()=>{const[m,t]=list[i];stage().innerHTML=head(a.name,'แตะบัตรเพื่อพลิกดูความหมาย · กดลำโพงเพื่อฟังการออกเสียง',false)+`<div class="flash"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Pusing kad"><div class="a">${esc(m)}<small>Bahasa Melayu</small></div><div class="b">${esc(t)}<small>${esc(m)}</small></div></div></div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn g" id="pv">‹ Sebelum</button>${spk(m)}<span class="score">${i+1} / ${list.length}</span><button class="btn" id="nx">Seterusnya ›</button></div>`;
+const fc=$('#fc');const flip=()=>fc.classList.toggle('f');fc.onclick=flip;fc.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+$('#pv').onclick=()=>{i=(i-1+list.length)%list.length;r()};$('#nx').onclick=()=>{i=(i+1)%list.length;r()}};r()}
+
+function match(a){const round=()=>{const set=shuf(a.data).slice(0,6);const L=shuf(set),R=shuf(set);let sel=null,done=0;
+stage().innerHTML=head(a.name,'เลือกคำภาษามลายูทางซ้าย แล้วเลือกความหมายที่ตรงกันทางขวา')+`<div class="match"><div class="col">${L.map(p=>`<button class="tile" data-l="${esc(p[0])}">${esc(p[0])}</button>`).join('')}</div><div class="col">${R.map(p=>`<button class="tile" data-r="${esc(p[0])}">${esc(p[1])}</button>`).join('')}</div></div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px"><button class="btn g" id="nr">Set baharu</button></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;
+stage().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;stage().querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;say(b.dataset.l)});
+stage().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel||b.classList.contains('ok'))return;const ok=sel.dataset.l===b.dataset.r;score(ok);
+const P=set.find(x=>x[0]===sel.dataset.l),Q=set.find(x=>x[0]===b.dataset.r);if(ok){sel.className='tile ok';b.className='tile ok';sel=null;if(++done===set.length)fb('ok',PR()+'ครบทุกคู่แล้ว กด “Set baharu” เพื่อเล่นชุดต่อไป');else fb('ok',PR()+`<b>${esc(P[0])}</b> = ${esc(P[1])}`)}else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);fb('bad',SO()+`<span class="why">“${esc(P[0])}” แปลว่า <b>${esc(P[1])}</b> — ส่วน “${esc(Q[1])}” คือคำว่า <b>${esc(Q[0])}</b></span>`)}});
+$('#nr').onclick=round};round()}
+
+function sortg(a){const items=shuf(a.data).slice(0,a.limit||99);let sel=null,left=items.length;
+stage().innerHTML=head(a.name,a.inst||'แตะคำ แล้วแตะกล่องหมวดที่ถูกต้อง')+`<div class="pool" id="pool">${items.map((it,i)=>`<button class="tile" data-i="${i}">${esc(it[0])}</button>`).join('')}</div><div class="bins">${a.bins.map((b,j)=>`<div class="bin" data-b="${j}" role="button" tabindex="0"><h4>${esc(b)}</h4><div class="chips"></div></div>`).join('')}</div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px"><button class="btn g" id="rs">Mula semula</button></div>`;
+stage().querySelectorAll('[data-i]').forEach(t=>t.onclick=()=>{stage().querySelectorAll('[data-i]').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');sel=t});
+stage().querySelectorAll('[data-b]').forEach(bn=>{const go=()=>{if(!sel)return;const it=items[sel.dataset.i];const ok=+bn.dataset.b===it[1];score(ok);
+if(ok){const c=document.createElement('span');c.className='chip';c.textContent=it[0];bn.querySelector('.chips').append(c);sel.remove();sel=null;fb('ok',PR()+`“${esc(it[0])}” อยู่หมวด ${esc(a.bins[it[1]])}`+(a.why?`<span class="why">${a.why(it)}</span>`:''));if(--left===0)fb('ok',PR()+'คัดแยกครบทุกคำแล้ว')}else{sel.classList.add('bad');const s=sel;setTimeout(()=>s.classList.remove('bad'),400);fb('bad',SO()+`<span class="why">“${esc(it[0])}” ไม่ได้อยู่หมวด “${esc(a.bins[+bn.dataset.b])}” แต่อยู่หมวด <b>${esc(a.bins[it[1]])}</b>${a.why?'<br>'+a.why(it):''}</span>ลองวางใหม่อีกครั้ง`)}};bn.onclick=go;bn.onkeydown=e=>{if(e.key==='Enter')go()}});
+$('#rs').onclick=()=>{S={};sortg(a)}}
+
+function mcq(a){let qs=a.gen?null:shuf(a.data),i=0;const r=()=>{const q=a.gen?a.gen():qs[i];const opts=shuf(q.o);
+stage().innerHTML=head(a.name,a.inst||'เลือกคำตอบที่ถูกต้อง')+`${q.pic||''}<p class="q">${q.q}</p>${q.th?`<p class="qth">${q.th}</p>`:''}<div class="opts">${opts.map(o=>`<button class="tile" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px;justify-content:space-between">${a.gen?'':`<span class="score">Soalan ${i+1} / ${qs.length}</span>`}<button class="btn" id="nx" disabled>Seterusnya ›</button></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;let done=false;
+stage().querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.o===q.a;score(ok);stage().querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===q.a)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+fb(ok?'ok':'bad',ok?PR()+(q.ex?`<span class="why">${q.ex}</span>`:''):SO()+`คุณเลือก “${esc(b.dataset.o)}” · คำตอบที่ถูกคือ <b>“${esc(q.a)}”</b>`+(q.ex?`<span class="why">${q.ex}</span>`:''));if(q.say)say(q.say);$('#nx').disabled=false;$('#nx').focus()});
+$('#nx').onclick=()=>{if(a.gen){r();return}i++;if(i>=qs.length){stage().innerHTML=head(a.name,'')+`<p class="q">Selesai! คะแนนของคุณ ${S.k||0} / ${S.n}</p>${idCard()}<p class="qth">แคปหน้าจอนี้ส่งอาจารย์ได้</p><button class="btn" id="ag">Cuba lagi</button>`;$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;$('#ag').onclick=()=>{S={};mcq(a)};return}r()}};r()}
+
+function order(a){let list=shuf(a.data),i=0;const r=()=>{const it=list[i],lines=!!a.lines;const toks=it.t;let pool=shuf(toks.map((t,k)=>({t,k}))),built=[];
+const draw=()=>{$('#bd').innerHTML=built.map((x,j)=>`<button class="tile" data-u="${j}">${esc(x.t)}</button>`).join('')||`<span style="color:var(--mut)">${lines?'แตะบทพูดเรียงตามลำดับ':'แตะคำเพื่อเรียงประโยค'}</span>`;
+$('#pl').innerHTML=pool.map((x,j)=>`<button class="tile" data-p="${j}">${esc(x.t)}</button>`).join('');
+stage().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{built.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+stage().querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{pool.push(built.splice(+b.dataset.u,1)[0]);draw()})};
+stage().innerHTML=head(a.name,a.inst)+`<p class="q">${esc(it.p)}</p>${it.th?`<p class="qth">${esc(it.th)}</p>`:''}<div class="build${lines?' lines':''}" id="bd"></div><div class="pool${lines?' lines':''}" id="pl"></div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="ck">Semak</button><button class="btn g" id="nx">Seterusnya ›</button><span class="score">${i+1} / ${list.length}</span></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;draw();
+$('#ck').onclick=()=>{if(pool.length){fb('info','ยังใช้ไม่ครบทุกชิ้น');return}const ok=built.map(x=>x.t).join('|')===toks.join('|');score(ok);const bad=built.findIndex((x,j)=>x.t!==toks[j]);fb(ok?'ok':'bad',ok?PR()+spk(toks.join(' '))+(it.th?`<span class="why">${esc(it.th)}</span>`:''):SO()+`เริ่มผิดที่${lines?'บรรทัด':'คำ'}ที่ ${bad+1} (“${esc(built[bad].t)}”) · ลำดับที่ถูกต้อง:<br><b>${toks.map(esc).join(lines?'<br>':' ')}</b>`+(a.tip?`<span class="why">${a.tip}</span>`:''))};
+$('#nx').onclick=()=>{i=(i+1)%list.length;r()}};r()}
+
+function scramble(a){let list=shuf(a.data),i=0;const r=()=>{const[w,th]=list[i];const letters=w.replace(/ /g,'').split('');let pool=shuf(letters.map((c,k)=>({c,k})));if(pool.map(x=>x.c).join('')===letters.join('')&&letters.length>2)pool.reverse();let built=[];
+stage().innerHTML=head(a.name,'แตะตัวอักษรเพื่อสะกดชื่ออุปกรณ์ให้ถูกต้อง (จากสไลด์ ALAT-ALAT DAPUR)')+`<p class="qth" style="text-align:center">คำใบ้: <b>${esc(th)}</b>${w.includes(' ')?' · (2 perkataan)':''}</p><div class="ans" id="an"></div><div class="letters" id="lt"></div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px;justify-content:center"><button class="btn g" id="bk">⌫ Padam</button><button class="btn" id="ck">Semak</button><button class="btn g" id="nx">Seterusnya ›</button><span class="score">${i+1} / ${list.length}</span></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;
+const draw=()=>{$('#an').textContent=built.map(x=>x.c).join('')||'·';$('#lt').innerHTML=pool.map((x,j)=>`<button class="tile" data-p="${j}">${esc(x.c)}</button>`).join('');stage().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{built.push(pool.splice(+b.dataset.p,1)[0]);draw()})};draw();
+$('#bk').onclick=()=>{if(built.length){pool.push(built.pop());draw()}};
+$('#ck').onclick=()=>{const ok=built.map(x=>x.c).join('')===letters.join('');score(ok);const yo=built.map(x=>x.c).join('');fb(ok?'ok':'bad',ok?PR()+`<b>${esc(w)}</b> = ${esc(th)} ${spk(w)}`:SO()+`คุณสะกดว่า “${esc(yo||'-')}” · คำที่ถูกคือ <b>${esc(w)}</b> (${esc(th)}) ${spk(w)}<span class="why">คำนี้มี ${w.replace(/ /g,'').length} ตัวอักษร ขึ้นต้นด้วย “${esc(w[0])}” และลงท้ายด้วย “${esc(w[w.length-1])}”</span>`);if(ok)say(w)};
+$('#nx').onclick=()=>{i=(i+1)%list.length;r()}};r()}
+
+/* intro builder (diri / kawan) */
+function builder(a){let mode=a.mode||'diri';
+stage().innerHTML=head(a.name,'กรอกข้อมูลของตนเอง (หรือของเพื่อน) แล้วระบบจะสร้างบทแนะนำตัวตามโครงสร้างประโยคในบทเรียน ฝึกอ่านออกเสียงแล้วนำไปพูดหน้าชั้น',false)+
+`<div class="row" style="margin-bottom:14px"><button class="btn${mode==='diri'?'':' g'}" data-m="diri">Memperkenalkan diri</button><button class="btn${mode==='kawan'?'':' g'}" data-m="kawan">Memperkenalkan kawan</button></div>
+<div class="form"><label class="f">Nama / ชื่อ<input id="b_n" value="${esc(mode==='diri'&&stu().st_n?stu().st_n:'Aminah')}"></label><label class="f">Umur / อายุ (tahun)<input id="b_u" type="number" min="1" max="100" value="19"></label><label class="f">Berasal dari / มาจาก<input id="b_a" value="Pattani"></label><label class="f">Tinggal di / พักอยู่ที่<input id="b_t" value="Yala"></label>
+<label class="f">Fakulti / คณะ<select id="b_f">${YRU.map((f,i)=>`<option value="${i}">${esc(f[1])} · Fakulti ${esc(f[0])}</option>`).join('')}</select></label><label class="f" style="grid-column:span 2">หลักสูตร–สาขาวิชา / Program<select id="b_j"></select></label><label class="f">Hobi / งานอดิเรก<input id="b_h" value="membaca buku"></label></div>
+<p class="qth" style="margin-top:14px" id="b_fth"></p><div class="out" id="b_o"></div><div class="row" style="margin-top:12px"><button class="btn" id="b_s">Dengar</button><button class="btn g" id="b_c">Salin teks</button><span id="b_m" class="qth" style="margin:0"></span></div><p class="note">ข้อมูลตัวอย่างในช่องกรอกเป็นข้อมูลสมมติ</p>`;
+const fill=()=>{const F=YRU[+$('#b_f').value];$('#b_j').innerHTML=F[2].map((j,i)=>`<option value="${i}">${esc(j[0])} · ${esc(j[1])}</option>`).join('');$('#b_fth').textContent=F[1]+' · Fakulti '+F[0]};
+const gen=()=>{const g=id=>$('#'+id).value.trim();const n=g('b_n')||'…',u=+g('b_u'),asal=g('b_a')||'…',t=g('b_t')||'…',h=g('b_h');const um=u>=1&&u<=100?W(u):'…';const F=YRU[+g('b_f')],J=F[2][+g('b_j')||0];const j=J[1],f=F[0];
+const s=mode==='diri'?[`Assalamualaikum dan salam sejahtera.`,`Nama saya ${n}.`,`Umur saya ${um} tahun.`,`Saya berasal dari ${asal}.`,`Saya tinggal di ${t}.`,`Sekarang saya belajar di Universiti Rajabhat Yala.`,`Saya belajar jurusan ${j}, fakulti ${f}.`,h?`Hobi saya ${h}.`:'',`Selamat berkenalan. Terima kasih.`]
+:[`Memperkenalkan kawan saya.`,`Namanya ${n}.`,`Umurnya ${um} tahun.`,`Dia berasal dari ${asal}.`,`Dia tinggal di ${t}.`,`Sekarang dia belajar di Universiti Rajabhat Yala.`,`Dia belajar jurusan ${j}, fakulti ${f}.`,h?`Hobinya ${h}.`:'',`Selamat berkenalan dengan ${n}.`];
+const txt=s.filter(Boolean).join(' ');$('#b_o').textContent=txt;return txt};
+fill();gen();
+$('#b_f').onchange=()=>{fill();gen()};stage().querySelectorAll('input,#b_j').forEach(x=>x.oninput=x.onchange=gen);
+$('#b_s').onclick=()=>say(gen());$('#b_c').onclick=()=>{navigator.clipboard.writeText(gen()).then(()=>$('#b_m').textContent='Disalin ✓',()=>$('#b_m').textContent='คัดลอกไม่ได้ ให้เลือกข้อความแล้วคัดลอกเอง')};
+stage().querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{a.mode=b.dataset.m;builder(a)})}
+
+/* clock + number generators */
+function clockSVG(h,m){const ha=((h%12)+m/60)*30,ma=m*6;const tk=[...Array(12)].map((_,k)=>{const an=k*30*Math.PI/180;return`<text x="${100+72*Math.sin(an)}" y="${106-72*Math.cos(an)}" text-anchor="middle" font-size="15" fill="currentColor">${k||12}</text>`}).join('');
+return`<svg viewBox="0 0 200 200" width="180" height="180" style="color:var(--ink)"><circle cx="100" cy="100" r="92" fill="var(--soft)" stroke="var(--brand)" stroke-width="6"/>${tk}<line x1="100" y1="100" x2="${100+45*Math.sin(ha*Math.PI/180)}" y2="${100-45*Math.cos(ha*Math.PI/180)}" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="100" x2="${100+64*Math.sin(ma*Math.PI/180)}" y2="${100-64*Math.cos(ma*Math.PI/180)}" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--acc)"/></svg>`}
+const per=h=>h<12?'pagi':h===12?'tengah hari':h<19?'petang':'malam';
+const timeW=(h,m)=>{const h12=h%12||12;return`pukul ${W(h12)}${m?' '+W(m):''} ${per(h)}`};
+function _genTime(){const h=5+(Math.random()*19|0),m=pick([0,0,15,30,45,5,10,20,25,35,40,50,55]);const a=timeW(h,m);const d=new Set();
+const tries=[()=>timeW(h<12?h+12:h-12>=5?h-12:h+6,m),()=>timeW(h===23?h-1:h+1,m),()=>timeW(h,m===0?30:(m+15)%60),()=>{const h12=h%12||12;return`pukul ${W(h12)}${m?' '+W(m):''} ${pick(['pagi','tengah hari','petang','malam'].filter(x=>x!==per(h)))}`}];
+for(const t of shuf(tries)){const x=t();if(x!==a)d.add(x);if(d.size===3)break}
+const hh=String(h).padStart(2,'0'),mm=String(m).padStart(2,'0');
+return{pic:`<div class="row" style="gap:24px;margin-bottom:10px">${clockSVG(h,m)}<div><div style="font:700 44px Anuphan">${hh}:${mm}</div><div class="qth">${h<12?'ช่วงเช้า':h===12?'ช่วงเที่ยง':h<19?'ช่วงบ่าย–เย็น':'ช่วงกลางคืน'}</div></div></div>`,q:'Pukul berapa sekarang?',th:'ตอนนี้กี่โมง — เลือกวิธีอ่านเวลาที่ถูกต้อง (“Pukul” + เวลา + ช่วงเวลา)',o:[a,...d],a,say:a}}
+function _genNum(){const n=1+(Math.random()*100|0);const k=Math.random();
+if(k<.5){const a=W(n);const d=new Set();while(d.size<3){const x=Math.max(1,Math.min(100,n+pick([-11,-10,-2,-1,1,2,9,10,11,20])));if(x!==n)d.add(W(x))}return{q:`<span style="font:700 54px Anuphan">${n}</span>`,th:'เลือกคำอ่านที่ถูกต้อง',o:[a,...d],a,say:a}}
+const d=new Set();while(d.size<3){const x=Math.max(1,Math.min(100,n+pick([-11,-10,-1,1,9,10,11])));if(x!==n)d.add(String(x))}return{q:esc(W(n)),th:'ตัวเลขนี้คือเลขอะไร '+spk(W(n)),o:[String(n),...d],a:String(n)}}
+function _genOrd(){const n=1+(Math.random()*10|0);if(Math.random()<.5){const d=shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,3).map(ORD);return{q:esc(ORDTH[n]),th:'ลำดับนี้ในภาษามลายูคือ… (ใช้ ke- นำหน้าตัวเลข)',o:[ORD(n),...d],a:ORD(n),say:ORD(n)}}
+const ctx=pick([['Ali berada di tempat ___ dalam pertandingan.','อาลีได้อันดับ'],['Ini anak saya yang ___.','นี่คือลูกคน'],['Saya duduk di baris ___.','ฉันนั่งแถว']]);const d=shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,3).map(ORD);
+return{q:esc(ctx[0]),th:ctx[1]+esc(ORDTH[n]),o:[ORD(n),...d],a:ORD(n),say:ctx[0].replace('___',ORD(n))}}
+function _genDay(){const i=Math.random()*7|0;const k=Math.random();let q,a;
+if(k<.4){q=`Hari selepas ${DAYS[i][0]} ialah…`;a=DAYS[(i+1)%7][0]}else if(k<.7){q=`Hari sebelum ${DAYS[i][0]} ialah…`;a=DAYS[(i+6)%7][0]}else{const m=Math.random()*12|0;q=`Bulan ${ORD(m+1)} dalam setahun ialah…`;a=MONTHS[m][0];return{q:esc(q),th:'เดือนที่ '+(m+1)+' ของปี',o:[a,...shuf(MONTHS.filter(x=>x[0]!==a)).slice(0,3).map(x=>x[0])],a,say:a}}
+return{q:esc(q),th:k<.4?'วันถัดจากวันนี้':'วันก่อนหน้าวันนี้',o:[a,...shuf(DAYS.filter(x=>x[0]!==a)).slice(0,3).map(x=>x[0])],a,say:a}}
+
+/* shape & colour */
+const numEx=n=>{if(n===100)return'100 = seratus (se- = หนึ่ง + ratus = ร้อย)';if(n<=10)return`${n} = ${W(n)}`;if(n===11)return'11 = sebelas (กรณีพิเศษ: se- + belas)';if(n<20)return`${n} = ${U[n-10]} + belas → ${W(n)} (เลข 12–19 ใช้ “เลขหลักหน่วย + belas”)`;const t=n/10|0,r=n%10;return`${n} = ${U[t]} puluh (${t}×10)${r?` + ${U[r]} (${r})`:''} → <b>${W(n)}</b>`};
+function genNum(){const q=_genNum();const n=/^\d+$/.test(q.a)?+q.a:+(/>(\d+)</.exec(q.q)||[])[1];q.ex=numEx(n);return q}
+function genOrd(){const q=_genOrd();const n=[...Array(11).keys()].find(n=>n&&ORD(n)===q.a);q.ex=n===1?'“ที่หนึ่ง” ใช้คำพิเศษ <b>pertama</b> (ไม่ใช่ kesatu)':`ลำดับที่ใช้ <b>ke-</b> + ตัวเลข: ke + ${W(n)} → <b>${ORD(n)}</b> (${ORDTH[n]})`;return q}
+function genTime(){const q=_genTime();const m=/>(\d\d):(\d\d)</.exec(q.pic);const h=+m[1],mi=+m[2],h12=h%12||12;q.ex=`${m[1]}:${m[2]} → pukul ${W(h12)} (${h12} โมง)${mi?` + ${W(mi)} (${mi} นาที)`:''} + <b>${per(h)}</b><br>ช่วงเวลา: pagi = เช้า (05–11 น.) · tengah hari = เที่ยง (12 น.) · petang = บ่าย–เย็น (13–18 น.) · malam = กลางคืน (19 น. เป็นต้นไป)`;return q}
+function genDay(){const q=_genDay();const isM=MONTHS.some(x=>x[0]===q.a);q.ex=isM?'ลำดับเดือน: '+MONTHS.map((x,i)=>(i+1)+'. '+x[0]).join(' · '):`selepas = หลังจาก · sebelum = ก่อน<br>ลำดับวัน: ${DAYS.map(d=>d[0]).join(' → ')} → Isnin`;return q}
+function shapeSVG(s,c){const st=c==='#ffffff'?'#999':'none';const p={Bulat:`<circle cx="80" cy="80" r="58"/>`,Segitiga:`<polygon points="80,18 146,140 14,140"/>`,'Segi empat sama':`<rect x="24" y="24" width="112" height="112" rx="4"/>`,'Segi empat tepat':`<rect x="8" y="42" width="144" height="80" rx="4"/>`,Bujur:`<ellipse cx="80" cy="80" rx="70" ry="44"/>`,'Bentuk hati':`<path d="M80 140C20 98 8 70 22 44 36 20 66 22 80 46 94 22 124 20 138 44 152 70 140 98 80 140Z"/>`,Bintang:`<polygon points="80,10 98,60 150,60 108,92 124,144 80,112 36,144 52,92 10,60 62,60"/>`}[s];
+return`<svg viewBox="0 0 160 160" width="200" height="200"><g fill="${c}" stroke="${st}" stroke-width="3">${p}</g></svg>`}
+function colorshape(a){const s=pick(SHAPES),c=pick(COLORS);let ps=null,pc=null;
+stage().innerHTML=head(a.name,'ดูภาพ แล้วเลือก “รูปทรง” และ “สี” ให้ถูกต้อง จากนั้นกด Semak')+`<div class="two"><div class="fig" style="display:grid;place-items:center;background:var(--soft);border-radius:16px;padding:16px">${shapeSVG(s[0],c[2])}</div><div><p class="q" style="font-size:18px">Bentuk</p><div class="pick" id="ps">${SHAPES.map(x=>`<button class="tile" data-s="${esc(x[0])}">${esc(x[0])}</button>`).join('')}</div><p class="q" style="font-size:18px;margin-top:14px">Warna</p><div class="pick" id="pc">${COLORS.map(x=>`<button class="tile" data-c="${esc(x[0])}">${esc(x[0])}</button>`).join('')}</div></div></div><div class="fb" id="fb"></div><div class="row" style="margin-top:14px"><button class="btn" id="ck">Semak</button><button class="btn g" id="nx">Seterusnya ›</button></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;
+stage().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{stage().querySelectorAll('[data-s]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ps=b.dataset.s});
+stage().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{stage().querySelectorAll('[data-c]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pc=b.dataset.c});
+let done=false;$('#ck').onclick=()=>{if(!ps||!pc){fb('info','เลือกให้ครบทั้งรูปทรงและสี');return}if(done)return;done=true;const ok=ps===s[0]&&pc===c[0];score(ok);const ph=`${s[0]} ${c[0].toLowerCase()}`;
+fb(ok?'ok':'bad',(ok?PR():SO()+`คุณเลือก “${esc(ps)} ${esc(pc.toLowerCase())}” · `)+`ภาพนี้คือ <b>${esc(s[0])}</b> (${esc(s[1])}) <b>${esc(c[0])}</b> (${esc(c[1])}) → “${esc(ph)}” ${spk(ph)}<br><span style="font-size:14px">ภาษามลายูวางคำขยาย (สี) ไว้หลังคำนาม</span>`)};$('#nx').onclick=()=>colorshape(a)}
+
+/* direction map */
+const PL=[['Masjid',0,0,'มัสยิด'],['Taman',2,0,'สวนสาธารณะ'],['Hospital',4,0,'โรงพยาบาล'],['Sekolah',1,1,'โรงเรียน'],['Pusat beli-belah',3,1,'ศูนย์การค้า'],['Bank',2,2,'ธนาคาร'],['Pasar',0,3,'ตลาด'],['Stesen bas',3,3,'สถานีรถบัส'],['Perpustakaan',4,3,'ห้องสมุด']];
+const DN=['Utara','Timur','Selatan','Barat'],DX=[0,1,0,-1],DY=[-1,0,1,0];const X=i=>50+i*100;
+function mapSVG(me,path,click){let g='';for(let i=0;i<5;i++){g+=`<line x1="${X(i)}" y1="50" x2="${X(i)}" y2="450"/><line x1="50" y1="${X(i)}" x2="450" y2="${X(i)}"/>`}
+let dash='';for(let i=0;i<5;i++){dash+=`<line x1="${X(i)}" y1="50" x2="${X(i)}" y2="450"/><line x1="50" y1="${X(i)}" x2="450" y2="${X(i)}"/>`}
+const pth=path&&path.length>1?`<polyline points="${path.map(p=>X(p[0])+','+X(p[1])).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`:'';
+const pl=PL.map(p=>{const w=p[0].length*7.6+18,x=X(p[1]),y=X(p[2]);return`<g ${click?`data-pl="${esc(p[0])}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(p[0])}"`:''}><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="7" fill="var(--brand)"/><rect x="${Math.max(2,Math.min(498-w,x-w/2))}" y="${y+18}" width="${w}" height="22" rx="11" fill="var(--card)" stroke="var(--line)"/><text x="${Math.max(2,Math.min(498-w,x-w/2))+w/2}" y="${y+33.5}" text-anchor="middle" font-size="13" fill="currentColor">${esc(p[0])}</text></g>`}).join('');
+const [mx,my,md]=me;
+return`<svg viewBox="0 0 500 500" role="img" aria-label="Peta" style="color:var(--ink)"><rect width="500" height="500" rx="18" fill="var(--soft)"/><g stroke="var(--road)" stroke-width="22" stroke-linecap="round">${g}</g><g stroke="var(--card)" stroke-width="2" stroke-dasharray="8 8">${dash}</g>${pth}${pl}
+<g transform="translate(${X(mx)},${X(my)}) rotate(${md*90})"><circle r="16" fill="var(--acc)" stroke="#000" stroke-opacity=".25"/><polygon points="0,-11 8,6 0,2 -8,6" fill="#1f1418"/></g>
+<g font-size="13" font-weight="600" fill="var(--brand)"><text x="250" y="20" text-anchor="middle">Utara ↑</text><text x="250" y="492" text-anchor="middle">Selatan</text><text x="486" y="254" text-anchor="end">Timur</text><text x="14" y="254">Barat</text></g></svg>`}
+function mapA(a){const st=[2,4,0];let me=[...st],path=[[2,4]],log=[];let tgt=pick(PL);
+const r=(msg)=>{stage().innerHTML=head(a.name,'บังคับตัวละครด้วยคำสั่งภาษามลายูให้ไปถึงสถานที่เป้าหมาย คำสั่ง “Belok” หมุนตัวไปทางซ้าย/ขวาของผู้เดิน · “Jalan terus” เดินตรงไปหนึ่งสี่แยก')+`<div class="two"><div class="fig">${mapSVG(me,path,false)}</div><div><p class="q">Sasaran: ${esc(tgt[0])}</p><p class="qth">ไปที่ ${esc(tgt[3])} · Anda menghadap <b>${DN[me[2]]}</b></p><div class="dir">${['Jalan terus','Belok kiri','Belok kanan','Pusing balik'].map(c=>`<button class="btn${c==='Jalan terus'?'':' g'}" data-cmd="${c}">${c}</button>`).join('')}</div><p class="qth" style="margin-top:14px">Arahan anda:</p><div class="log"><ol>${log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div><div class="fb" id="fb"></div><div class="row" style="margin-top:12px"><button class="btn g" id="rs">เปลี่ยนข้อต่อไป</button></div></div></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;if(msg)fb(msg[0],msg[1]);
+stage().querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{const c=b.dataset.cmd;let m=null;say(c);
+if(c==='Belok kiri')me[2]=(me[2]+3)%4;else if(c==='Belok kanan')me[2]=(me[2]+1)%4;else if(c==='Pusing balik')me[2]=(me[2]+2)%4;
+else{const nx=me[0]+DX[me[2]],ny=me[1]+DY[me[2]];if(nx<0||ny<0||nx>4||ny>4){r(['bad','<b>Jalan mati!</b> ข้างหน้าไม่มีถนนแล้ว<span class="why">ใช้ “Belok kiri” (เลี้ยวซ้าย), “Belok kanan” (เลี้ยวขวา) หรือ “Pusing balik” (เลี้ยวกลับ) ก่อน แล้วค่อย “Jalan terus”</span>']);return}me[0]=nx;me[1]=ny;path.push([nx,ny])}
+log.push(c);const here=PL.find(p=>p[1]===me[0]&&p[2]===me[1]);
+if(here&&here===tgt){score(true);m=['ok',PR()+`Anda sampai di ${esc(tgt[0])} dengan ${log.length} arahan · ไปถึง${esc(tgt[3])}แล้ว`];tgt=pick(PL.filter(p=>p!==tgt));log=[];path=[[me[0],me[1]]]}else if(here&&c==='Jalan terus')m=['info',`Ini ${esc(here[0])} (${esc(here[3])}) — bukan sasaran.`];r(m)});
+$('#rs').onclick=()=>{me=[...st];path=[[2,4]];log=[];tgt=pick(PL);r()}};r()}
+function routeGen(){for(let t=0;t<800;t++){let x=2,y=4,d=0;const path=[[x,y]],ins=[];const segs=2+(Math.random()*2|0);let ok=true;
+for(let s=0;s<segs;s++){if(s>0){const turn=pick(['kiri','kanan']);d=turn==='kiri'?(d+3)%4:(d+1)%4;ins.push(`Belok ${turn}.`)}const n=1+(Math.random()*3|0);
+for(let k=0;k<n;k++){x+=DX[d];y+=DY[d];if(x<0||y<0||x>4||y>4){ok=false;break}path.push([x,y])}if(!ok)break;ins.push(`Jalan terus hingga simpang ${ORD(n)}.`)}
+if(!ok)continue;const end=PL.find(p=>p[1]===x&&p[2]===y);if(end)return{ins,path,end}}return null}
+function mapB(a){const R=routeGen();let done=false;const r=(show)=>{stage().innerHTML=head(a.name,'อ่านคำบอกทาง (เริ่มจากจุดสีเหลือง หันหน้าไปทิศเหนือ) แล้วแตะสถานที่ที่ไปถึง')+`<div class="two"><div class="fig">${mapSVG([2,4,0],show?R.path:null,true)}</div><div><p class="q" style="font-size:18px">“Boleh tunjukkan jalan?”</p><div class="log"><ol>${R.ins.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div><div class="row" style="margin-top:10px">${spk(R.ins.join(' '))}<span class="qth" style="margin:0">Di manakah anda sekarang?</span></div><div class="fb" id="fb"></div><div class="row" style="margin-top:12px"><button class="btn g" id="nx">Arahan baharu ›</button></div></div></div>`;
+if(S.n)$('#sc').textContent=`Betul ${S.k||0} / ${S.n}`;
+stage().querySelectorAll('[data-pl]').forEach(g=>{const go=()=>{if(done)return;done=true;const ok=g.dataset.pl===R.end[0];score(ok);r(true);const ex=R.ins.map(x=>x.replace(/Jalan terus hingga simpang (\S+)\./,(_,o)=>`${x} = เดินตรงไปถึงสี่แยก${ORDTH[[...Array(11).keys()].find(n=>n&&ORD(n)===o)]||''}`).replace(/^Belok kiri\.$/,'Belok kiri. = เลี้ยวซ้าย (ซ้ายของผู้เดิน)').replace(/^Belok kanan\.$/,'Belok kanan. = เลี้ยวขวา (ขวาของผู้เดิน)')).map(esc).join('<br>');fb(ok?'ok':'bad',(ok?PR():SO()+`คุณเลือก “${esc(g.dataset.pl)}” · `)+`ปลายทางคือ <b>${esc(R.end[0])}</b> (${esc(R.end[3])}) — ดูเส้นทางสีเหลืองบนแผนที่<span class="why">${ex}</span>`)};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter')go()}});
+$('#nx').onclick=()=>mapB(a)};r(false)}
+
+/* ---------- units ---------- */
+const DIF=[...['santai','hurai','sampai','pantai','misai','hairan'].map(w=>[w,0]),...['amboi','sekoi','boikot','kaloi','dodoi'].map(w=>[w,1]),...['pulau','engkau','kalau','beliau','kerbau','hijau'].map(w=>[w,2])];
+const KON=[...'p b t d k g c j s h r m n ny ng l w y'.split(' ').map(w=>[w,0]),...'f v th dh z sy kh gh'.split(' ').map(w=>[w,1])];
+const Q1=[
+{q:'Berapakah bilangan huruf vokal dalam bahasa Melayu?',th:'ภาษามลายูมีสระกี่เสียง',o:['6','5','8','19'],a:'6',ex:'a, e (/e/), e (/ə/), i, o, u'},
+{q:'Bahasa Melayu mempunyai berapa bunyi diftong?',th:'สระประสม (diftong) มีกี่เสียง',o:['3','2','4','6'],a:'3',ex:'[ai], [oi] และ [au]'},
+{q:'Berapakah konsonan asli dalam bahasa Melayu?',th:'พยัญชนะแท้มีกี่ตัว',o:['19','8','21','26'],a:'19',ex:'p, b, t, d, k, g, c, j, s, h, r, m, n, ny, ng, l, w, y …'},
+{q:'Berapakah konsonan pinjaman?',th:'พยัญชนะยืมมีกี่ตัว',o:['8','6','19','3'],a:'8',ex:'f, v, th, dh, z, sy, kh, gh'},
+{q:'Konsonan “kh” dalam perkataan “khabar” dipinjam daripada bahasa…',th:'kh ใน khabar มาจากภาษาใด',o:['Arab','Inggeris','Thai','Cina'],a:'Arab'},
+{q:'Konsonan “v” dalam perkataan “novel” dipinjam daripada bahasa…',th:'v ใน novel มาจากภาษาใด',o:['Inggeris','Arab','Sanskrit','Jawa'],a:'Inggeris'},
+{q:'Klasifikasi vokal ditentukan oleh…',th:'การจำแนกสระขึ้นอยู่กับอะไร',o:['kedudukan lidah dan bentuk bibir','bilangan suku kata','panjang perkataan','tekanan suara'],a:'kedudukan lidah dan bentuk bibir'},
+{q:'Perkataan manakah yang TIDAK mempunyai diftong?',th:'คำใดไม่มีสระประสม',o:['buku','pulau','santai','amboi'],a:'buku'},
+{q:'Huruf “e” dalam bahasa Melayu mewakili berapa fonem?',th:'ตัวอักษร e แทนหน่วยเสียงกี่หน่วย',o:['2','1','3','4'],a:'2',ex:'/e/ (เอ) dan /ə/ (เ-อ)'},
+{q:'Bahasa Melayu menjadi lingua franca sejak zaman kegemilangan kerajaan…',th:'ภาษามลายูเป็นภาษากลางตั้งแต่สมัยอาณาจักรใด',o:['Melaka','Majapahit','Sukhothai','Langkasuka'],a:'Melaka'},
+{q:'Bunyi vokal ialah bunyi…',th:'เสียงสระเป็นเสียงประเภทใด',o:['bersuara (pita suara bergetar)','tidak bersuara','sengau sahaja','letupan'],a:'bersuara (pita suara bergetar)'}];
+const Q3=[
+{q:'“Nama saya Faizal.” → Perkenalkan Faizal kepada orang lain:',th:'เปลี่ยนเป็นประโยคแนะนำผู้อื่น',o:['Namanya Faizal.','Nama saya Faizal.','Nama awak Faizal.','Saya bernama Faizal.'],a:'Namanya Faizal.'},
+{q:'“Saya berasal dari Pattani.” → Tentang kawan:',th:'เปลี่ยนเป็นประโยคเกี่ยวกับเพื่อน',o:['Dia berasal dari Pattani.','Saya berasal dari Pattani.','Kami berasal dari Pattani.','Awak berasal dari Pattani.'],a:'Dia berasal dari Pattani.'},
+{q:'“Umur saya dua puluh tahun.” → Tentang kawan:',th:'เปลี่ยนเป็นประโยคเกี่ยวกับเพื่อน',o:['Umurnya dua puluh tahun.','Umur saya dua puluh tahun.','Umurku dua puluh tahun.','Umur awak dua puluh tahun.'],a:'Umurnya dua puluh tahun.'},
+{q:'Ayat manakah paling sesuai dalam majlis rasmi?',th:'ประโยคใดเหมาะกับงานทางการ',o:['Ini Encik Zulkifli, Pengarah Projek kita.','Ni Zul, kawan aku.','Hai, ini Zul!','Zul, mari sini.'],a:'Ini Encik Zulkifli, Pengarah Projek kita.',ex:'ในงานทางการใช้ภาษาสุภาพ ระบุคำนำหน้าและตำแหน่ง'},
+{q:'Amira: “Ini adik saya, Aisyah.” Nadia menjawab…',th:'นาดียะห์ตอบว่าอย่างไร',o:['Hai Aisyah! Comelnya awak.','Waalaikumussalam, Encik.','Selamat jalan, Aisyah.','Saya dari Kedah.'],a:'Hai Aisyah! Comelnya awak.'},
+{q:'Encik Rahman: “Ini Encik Zulkifli.” Puan Aida menjawab…',th:'คุณอาอิดะห์ตอบว่าอย่างไร',o:['Salam kenal, Encik Zulkifli.','Comelnya awak!','Nanti saya tunjukkan.','Ini adik saya.'],a:'Salam kenal, Encik Zulkifli.'},
+{q:'“Saya sebagai anak sulong” bermaksud…',th:'',o:['ฉันเป็นลูกคนโต','ฉันเป็นลูกคนสุดท้อง','ฉันเป็นลูกคนที่สอง','ฉันเป็นลูกคนเดียว'],a:'ฉันเป็นลูกคนโต'},
+{q:'“Saya anak bongsu” bermaksud…',th:'',o:['ฉันเป็นลูกคนสุดท้อง','ฉันเป็นลูกคนโต','ฉันมีลูกหนึ่งคน','ฉันเป็นลูกคนที่สอง'],a:'ฉันเป็นลูกคนสุดท้อง'},
+{q:'“Saya mempunyai dua orang abang.” bermaksud…',th:'',o:['ฉันมีพี่ชายสองคน','ฉันมีพี่สาวสองคน','ฉันมีน้องชายสองคน','ฉันมีเพื่อนสองคน'],a:'ฉันมีพี่ชายสองคน'},
+{q:'Apabila memperkenalkan orang lain, kita sebaiknya menyebut…',th:'เมื่อแนะนำผู้อื่น ควรกล่าวถึงอะไร',o:['nama, hubungan dan sedikit latar belakang','gaji dan umur sahaja','alamat rumah penuh','nombor telefon'],a:'nama, hubungan dan sedikit latar belakang'},
+{q:'Zara: “Semua, ini Syafiq. Dia baru menyertai jabatan kita.” Rakan-rakan menjawab…',th:'เพื่อนร่วมงานตอบว่าอย่างไร',o:['Selamat datang, Syafiq.','Selamat tinggal, Syafiq.','Maaf, Syafiq.','Comelnya awak.'],a:'Selamat datang, Syafiq.'}];
+const Q5=[{q:'“Tahun depan” bermaksud…',o:['ปีหน้า','ปีนี้','ปีที่แล้ว','ทศวรรษ'],a:'ปีหน้า'},{q:'“Tahun lepas” bermaksud…',o:['ปีที่แล้ว','ปีหน้า','ปีนี้','ศตวรรษ'],a:'ปีที่แล้ว'},{q:'“Dekad” ialah tempoh…',o:['10 tahun','100 tahun','1 tahun','12 bulan'],a:'10 tahun'},{q:'“Abad” bermaksud…',o:['ศตวรรษ','ทศวรรษ','ปีนี้','เดือน'],a:'ศตวรรษ'},{q:'Tahun kalendar Islam dipanggil…',o:['Tahun Hijrah','Tahun Masehi','Tahun depan','Dekad'],a:'Tahun Hijrah'},{q:'คริสต์ศักราช dalam bahasa Melayu ialah…',o:['Tahun Masehi','Tahun Hijrah','Abad','Tahun ini'],a:'Tahun Masehi'}];
+const Q6=[{q:'Ahmad belum berkahwin. Dia masih…',o:['bujang','duda','bercerai','janda'],a:'bujang'},{q:'Siti dan Amir akan berkahwin bulan depan. Mereka sudah…',o:['bertunang','bercerai','bujang','duda'],a:'bertunang'},{q:'Encik Rahim kehilangan isterinya. Dia seorang…',o:['duda','janda','bujang','bertunang'],a:'duda',ex:'Duda = ชายหม้าย'},{q:'Puan Halimah kehilangan suaminya. Dia seorang…',o:['janda','duda','bujang','bertunang'],a:'janda',ex:'Janda = หญิงหม้าย'},{q:'Encik Ali sudah mempunyai isteri dan dua orang anak. Dia sudah…',o:['berkahwin','bujang','bertunang','duda'],a:'berkahwin'},{q:'Pasangan itu sudah berpisah secara sah. Mereka sudah…',o:['bercerai','bertunang','berkahwin','bujang'],a:'bercerai'}];
+const Q7=[{q:'Ali meminta Sara datang untuk…',th:'อาลีให้ซารามาช่วยทำอะไร',o:['membantu menyusun rumah','memasak makanan','belajar bersama','membeli perabot'],a:'membantu menyusun rumah'},{q:'Mereka mula menyusun di…',o:['dapur','ruang tamu','bilik belajar','bilik tidur'],a:'dapur'},{q:'Ali mempunyai periuk … dan kuali …',o:['besar, kecil','kecil, besar','besar, besar','kecil, kecil'],a:'besar, kecil'},{q:'Sudu, garpu dan pinggan disimpan di…',o:['rak','almari','bekas','katil'],a:'rak'},{q:'Meja kopi diletakkan di…',o:['tengah-tengah','tepi tingkap','dapur','bilik belajar'],a:'tengah-tengah'},{q:'Langsir digantung di…',o:['tingkap','pintu','dinding dapur','katil'],a:'tingkap'},{q:'Pensel, pen dan pembaris disimpan dalam…',o:['bekas','peti sejuk','periuk','rak buku'],a:'bekas'},{q:'Buku nota diletakkan di…',o:['rak buku','meja kopi','sofa','dapur'],a:'rak buku'},{q:'Pada akhir dialog, rumah Ali nampak lebih…',o:['kemas','kotor','besar','sempit'],a:'kemas'}];
+const Q8=[{q:'Anda mahu tahu lokasi pusat beli-belah. Ayat yang betul ialah…',th:'ถามว่าศูนย์การค้าอยู่ที่ไหน',o:['Di manakah terletak pusat beli-belah?','Siapakah pusat beli-belah?','Apakah nama awak?','Bila pusat beli-belah?'],a:'Di manakah terletak pusat beli-belah?'},{q:'“ช่วยบอกทางไปโรงพยาบาลได้ไหม” dalam bahasa Melayu…',o:['Boleh tunjukkan jalan ke hospital?','Di sini hospital?','Hospital itu siapa?','Saya belok kiri hospital.'],a:'Boleh tunjukkan jalan ke hospital?'},{q:'“___ nama awak?”',th:'ถามชื่อบุคคล',o:['Siapakah','Apakah','Di manakah','Bagaimana'],a:'Siapakah',ex:'Siapa ใช้ถามชื่อคน'},{q:'“___ ini?” (ถามสิ่งของ)',o:['Apakah','Siapakah','Ke mana','Di sana'],a:'Apakah'},{q:'“Bagaimana boleh saya sampai di stesen bas?” bermaksud…',o:['ฉันจะเดินทางไปสถานีรถบัสได้อย่างไร','สถานีรถบัสอยู่ข้างหลัง','เลี้ยวซ้ายที่สถานีรถบัส','สถานีรถบัสคือใคร'],a:'ฉันจะเดินทางไปสถานีรถบัสได้อย่างไร'},{q:'Untuk menyeberang jalan dengan selamat, gunakan…',o:['lintasan zebra / jejantas','lebuh raya','selekoh','bulatan'],a:'lintasan zebra / jejantas'},{q:'Bertentangan dengan Utara ialah…',o:['Selatan','Timur','Barat','Kanan'],a:'Selatan'},{q:'“Maaf, cik” digunakan untuk…',o:['ขอโทษเพื่อเริ่มถามทางอย่างสุภาพ','บอกลา','ขอบคุณ','บอกให้เลี้ยวขวา'],a:'ขอโทษเพื่อเริ่มถามทางอย่างสุภาพ'}];
+const SENT2=[{p:'Nama saya Ali.',th:'ฉันชื่ออาลี',t:['Nama','saya','Ali.']},{p:'Saya berumur dua puluh tahun.',th:'ฉันอายุ 20 ปี',t:['Saya','berumur','dua','puluh','tahun.']},{p:'Saya berasal dari Narathiwat.',th:'ฉันมาจากนราธิวาส',t:['Saya','berasal','dari','Narathiwat.']},{p:'Sekarang saya belajar di Universiti Rajabhat Yala.',th:'ตอนนี้ฉันเรียนที่มหาวิทยาลัยราชภัฏยะลา',t:['Sekarang','saya','belajar','di','Universiti','Rajabhat','Yala.']},{p:'Saya belajar jurusan Perakaunan, fakulti Sains Pengurusan.',th:'ฉันเรียนสาขาการบัญชี คณะวิทยาการจัดการ',t:['Saya','belajar','jurusan','Perakaunan,','fakulti','Sains','Pengurusan.']},{p:'Selamat berkenalan juga, Ali!',th:'ยินดีที่ได้รู้จักเช่นกัน อาลี',t:['Selamat','berkenalan','juga,','Ali!']}].map(x=>({...x,p:'Susun ayat: '+x.th,th:''}));
+const DLG2=[{p:'Dialog 1: Di dalam kelas',th:'ในห้องเรียน',t:['Ali: Assalamualaikum. Nama saya Ali. Awak siapa?','Siti: Waalaikumussalam. Nama saya Siti. Saya berasal dari Johor.','Ali: Saya dari Kedah. Selamat berkenalan, Siti!','Siti: Selamat berkenalan juga, Ali!']},{p:'Dialog 2: Di tempat kerja',th:'ในที่ทำงาน',t:['Farah: Hai, saya Farah. Saya baru mula kerja di sini.','Azman: Hai Farah! Saya Azman. Selamat datang ke pasukan kami.','Farah: Terima kasih, Azman. Gembira dapat berkerjasama.','Azman: Sama-sama. Nanti saya tunjukkan tempat kerja kita.']},{p:'Dialog 3: Aktiviti rekreasi',th:'แนะนำตัวในกิจกรรมสันทนาการ',t:['Nadia: Hai semua! Nama saya Nadia. Saya berasal dari Terengganu.','Imran: Hai Nadia! Saya Imran dari Sabah.','Nadia: Seronok dapat bertemu dengan semua di sini.','Imran: Betul tu! Semoga kita dapat bekerjasama dengan baik.']},{p:'Dialog 4: Kursus baharu',th:'แนะนำตัวเมื่อเริ่มคอร์สเรียนใหม่',t:['Hafiz: Assalamualaikum. Nama saya Hafiz. Saya baru mendaftar dalam kursus ini.','Amira: Waalaikumussalam. Saya Amira. Selamat datang, Hafiz!','Hafiz: Terima kasih, Amira. Harap dapat belajar bersama dengan baik.','Amira: Insya-Allah. Mari kita saling membantu.']}];
+const SENT3=[{p:'Susun ayat: ฉันมีพี่น้องสี่คน',t:['Saya','mempunyai','empat','orang','adik-beradik.']},{p:'Susun ayat: นี่คือเพื่อนของฉัน ไฟซาล',t:['Ini','rakan','saya,','Faizal.']},{p:'Susun ayat: เขาเรียนสาขาคณิตศาสตร์',t:['Dia','belajar','jurusan','Matematik.']},{p:'Susun ayat: ฉันเป็นลูกคนที่สอง',t:['Saya','sebagai','anak','yang','kedua.']},{p:'Susun ayat: เขาพักอยู่ที่ยะลา',t:['Dia','tinggal','di','Yala.']},{p:'Dialog: Memperkenalkan teman sekerja baru',th:'เรียงบทสนทนา',t:['Zara: Semua, ini Syafiq. Dia baru menyertai jabatan kita.','Syafiq: Hai semua! Saya gembira dapat bekerja di sini.','Rakan-rakan: Selamat datang, Syafiq.']}];
+const FSORT=Object.entries({0:['Bahasa Arab','Undang-undang','Pentadbiran Awam','Pendidikan Bahasa Melayu','Seni Reka'],1:['Pendidikan Awal Kanak-Kanak','Pendidikan Agama Islam','Pendidikan Kesihatan dan Jasmani'],2:['Psikologi','Mikrobiologi','Sains Komputer','Pertanian'],3:['Perakaunan','Pemasaran','Kewangan dan Perbankan']}).flatMap(([b,l])=>l.map(x=>[x,+b]));
+const HSORT=[...DAPUR.map(x=>[x[0],0]),...PERABOT.map(x=>[x[0],1]),...ALAT.map(x=>[x[0],2])];
+const EXS={Q1:['สระภาษามลายูมี 6 เสียง: a, e (/e/ เอ), e (/ə/ เ-อ), i, o, u — ตัวอักษร e ใช้แทน 2 เสียง จึงเขียนด้วย 5 ตัวแต่มี 6 เสียง','สระประสมมี 3 เสียง: ai (santai), oi (amboi), au (pulau)','พยัญชนะแท้มี 19 ตัว ส่วนเลข 8 คือจำนวนพยัญชนะยืม','พยัญชนะยืม 8 ตัว: f, v, th, dh, z, sy, kh, gh (ยืมจากภาษาอาหรับและอังกฤษ)','kh (خ) ยืมจากภาษาอาหรับ เช่น khabar, akhir, tarikh','v ยืมจากภาษาอังกฤษ เช่น vot, novel','ตำแหน่งลิ้นบอกว่าเป็นสระหน้า กลาง หรือหลัง ส่วนรูปริมฝีปากและขนาดช่องปากบอกชนิดของสระ','buku มีแต่สระเดี่ยว u · pulau มี au · santai มี ai · amboi มี oi','ตัว e แทนได้ 2 หน่วยเสียง: /e/ (เอ) และ /ə/ (เ-อ)','ภาษามลายูเป็นภาษากลาง (lingua franca) ตั้งแต่ยุครุ่งเรืองของอาณาจักรมะละกาจนถึงปัจจุบัน','เสียงสระเป็นเสียงก้อง เส้นเสียงสั่น และลมผ่านช่องปากได้อย่างอิสระ'],
+Q3:['แนะนำผู้อื่น เปลี่ยน “saya” เป็นปัจจัย <b>-nya</b>: Nama saya → Namanya (หรือ Dia bernama …)','พูดถึงบุคคลที่สาม ใช้สรรพนาม <b>dia</b> แทน saya','Umur saya → <b>Umurnya</b> (อายุของเขา)','ในงานทางการ ใช้ภาษาสุภาพ ระบุคำนำหน้า (Encik/Puan) และตำแหน่งงาน','ผู้ฟังทักทายผู้ถูกแนะนำโดยเรียกชื่อ “Hai Aisyah!” และพูดอย่างเป็นมิตร','งานทางการตอบรับด้วย “Salam kenal” พร้อมคำนำหน้าชื่อ','sulong = ลูกคนโต · bongsu = คนสุดท้อง · yang kedua = คนที่สอง','bongsu = ลูกคนสุดท้อง · sulong = ลูกคนโต','abang = พี่ชาย · kakak = พี่สาว · adik = น้อง · “orang” เป็นลักษณนามของคน','ตามวัฒนธรรมมลายู ควรบอกชื่อ ความสัมพันธ์ และภูมิหลังเล็กน้อยของผู้ที่แนะนำ','ต้อนรับคนใหม่ใช้ “Selamat datang” · “Selamat tinggal” ใช้บอกลา'],
+Q5:['depan = ข้างหน้า → Tahun depan = ปีหน้า','lepas = ผ่านไปแล้ว → Tahun lepas = ปีที่แล้ว','Dekad = ทศวรรษ (10 ปี) · Abad = ศตวรรษ (100 ปี)','Abad = ศตวรรษ (100 ปี) · Dekad = ทศวรรษ (10 ปี)','ปฏิทินอิสลามเรียก Tahun Hijrah · คริสต์ศักราชเรียก Tahun Masehi','คริสต์ศักราช = Tahun Masehi · ฮิจเราะห์ศักราช = Tahun Hijrah'],
+Q6:['ยังไม่แต่งงาน = <b>bujang</b> (โสด)','กำลังจะแต่งงานเดือนหน้า แปลว่าหมั้นแล้ว = <b>bertunang</b>','ชายที่ภรรยาเสียชีวิต = <b>duda</b> (ชายหม้าย) · หญิงใช้ janda','หญิงที่สามีเสียชีวิต = <b>janda</b> (หญิงหม้าย) · ชายใช้ duda','มีภรรยาและลูกแล้ว = <b>berkahwin</b> (แต่งงานแล้ว)','แยกทางกันตามกฎหมาย = <b>bercerai</b> (หย่าร้าง)'],
+Q7:['ในบทสนทนา: “terima kasih kerana datang membantu saya susun rumah” = มาช่วยจัดบ้าน','“Mari kita mulakan di dapur dahulu.” = เริ่มที่ห้องครัวก่อน','“Ini periuk besar dan kuali kecil.” = หม้อใบใหญ่ กระทะใบเล็ก','“Sudu, garpu dan pinggan simpan di rak ini ya.” = เก็บไว้ที่ชั้นนี้','“Meja kopi letak di tengah-tengah” = ตั้งไว้ตรงกลาง','“langsir gantung di tingkap” (tingkap = หน้าต่าง)','“Pensel, pen dan pembaris simpan dalam bekas ini.” (bekas = กล่อง/ภาชนะ)','“Buku nota letak di rak buku.” = วางบนชั้นหนังสือ','“Rumah saya nampak lebih kemas sekarang!” (kemas = เรียบร้อย)'],
+Q8:['ถามที่ตั้งใช้ “Di manakah terletak …?” · Siapakah ใช้ถามคน · Apakah ใช้ถามสิ่งของ','ขอให้บอกทางใช้ “Boleh tunjukkan jalan ke …?” (ช่วยบอกทางไป…ได้ไหม)','Siapa ใช้ถามชื่อคน · Apa ใช้ถามสิ่งของ สัตว์','Apa ใช้ถามสิ่งของ สัตว์ · Siapa ใช้ถามคน','Bagaimana = อย่างไร · sampai = ไปถึง','lintasan zebra = ทางม้าลาย · jejantas = สะพานลอย ใช้ข้ามถนนอย่างปลอดภัย','Utara (เหนือ) ตรงข้ามกับ Selatan (ใต้) · Timur (ตะวันออก) ตรงข้ามกับ Barat (ตะวันตก)','“Maaf, cik/encik” = ขอโทษครับ/ค่ะ ใช้เปิดบทสนทนาอย่างสุภาพก่อนถามทาง']};
+Object.entries({Q1,Q3,Q5,Q6,Q7,Q8}).forEach(([k,arr])=>arr.forEach((q,i)=>{q.ex=EXS[k][i]||q.ex}));
+const TH=Object.fromEntries([...DAPUR,...PERABOT,...ALAT]);const FK=Object.keys(FAK);
+const WHY={dif:it=>{const d=['ai','oi','au'][it[1]];return`${esc(it[0]).replace(d,'<b>'+d+'</b>')} มีสระประสม ${d}`},kon:it=>it[1]?'พยัญชนะยืม 8 ตัว: f, v, th, dh, z, sy, kh, gh (จากภาษาอาหรับ/อังกฤษ)':'พยัญชนะแท้ 19 ตัว: p b t d k g c j s h r m n ny ng l w y …',fak:it=>`ตามเอกสาร สาขา ${esc(it[0])} อยู่ Fakulti ${esc(FK[it[1]])} (${esc(FAKTH[FK[it[1]]])})`,rumah:it=>`${esc(it[0])} = ${esc(TH[it[0]]||'')}`};
+const TIP={s2:'โครงสร้างประโยคแนะนำตัว: ประธาน (Saya) + กริยา (berasal/tinggal/belajar) + บุพบท (dari/di) + สถานที่ · ตัวเลขอายุวางก่อนคำว่า tahun',dl:'บทสนทนามักเรียง: ทักทาย/แนะนำตัว → ตอบรับและแนะนำตัวกลับ → ให้ข้อมูลเพิ่ม → กล่าวยินดีที่ได้รู้จัก · คำตอบรับสลาม (Waalaikumussalam) ต้องมาหลัง Assalamualaikum',s3:'แนะนำผู้อื่นใช้ Ini … / Dia … · ลักษณนามของคนคือ orang: ตัวเลข + orang + คำนาม'};
+const UNITS=[
+{m:'Sistem Ejaan',t:'ระบบเสียงและการสะกดคำ (Unit II)',a:[{name:'Kuiz vokal & konsonan',type:mcq,data:Q1},{name:'Diftong ai / oi / au',type:sortg,bins:['ai (อาย)','oi (โอย)','au (อาว)'],data:DIF,why:WHY.dif,inst:'แตะคำ แล้วแตะกล่องสระประสมที่พบในคำนั้น'},{name:'Konsonan asli / pinjaman',type:sortg,bins:['Konsonan asli (19)','Konsonan pinjaman (8)'],data:KON,why:WHY.kon,inst:'แยกพยัญชนะแท้กับพยัญชนะยืม'}]},
+{m:'Memperkenalkan Diri',t:'การแนะนำตนเอง',a:[{name:'Kad kosa kata',type:flash,data:V2},{name:'Padankan',type:match,data:V2},{name:'Susun ayat',type:order,data:SENT2,tip:TIP.s2,inst:'เรียงคำให้เป็นประโยคแนะนำตัวที่ถูกต้อง'},{name:'Susun dialog',type:order,lines:true,data:DLG2,tip:TIP.dl,inst:'เรียงบทสนทนาให้ถูกลำดับ'},{name:'Fakulti & jurusan',type:sortg,bins:Object.keys(FAK),data:FSORT,why:WHY.fak,inst:'สาขาวิชานี้อยู่คณะใด (ตามรายชื่อในเอกสาร)'},{name:'Bina perkenalan saya',type:builder,mode:'diri'}]},
+{m:'Memperkenalkan Orang Lain',t:'การแนะนำผู้อื่นและครอบครัว',a:[{name:'Kad kosa kata',type:flash,data:V3},{name:'Padankan',type:match,data:V3},{name:'Kuiz situasi',type:mcq,data:Q3},{name:'Susun ayat & dialog',type:order,data:SENT3,tip:TIP.s3,inst:'เรียงคำหรือบทพูดให้ถูกต้อง'},{name:'Perkenalkan kawan',type:builder,mode:'kawan'}]},
+{m:'Nombor & Masa',t:'ตัวเลข การนับลำดับ และการบอกเวลา',a:[{name:'Nombor 1–100',type:mcq,gen:genNum},{name:'Bilangan ordinal',type:mcq,gen:genOrd},{name:'Baca jam',type:mcq,gen:genTime}]},
+{m:'Hari, Bulan, Tahun',t:'วัน เดือน ปี',a:[{name:'Padankan hari',type:match,data:DAYS},{name:'Padankan bulan',type:match,data:MONTHS},{name:'Urutan hari & bulan',type:mcq,gen:genDay},{name:'Kosa kata tahun',type:mcq,data:Q5}]},
+{m:'Bentuk, Warna, Status',t:'รูปทรง สี สถานภาพ',a:[{name:'Teka bentuk & warna',type:colorshape},{name:'Padankan warna',type:match,data:COLORS.map(c=>[c[0],c[1]])},{name:'Padankan bentuk',type:match,data:SHAPES},{name:'Status perkahwinan',type:mcq,data:Q6}]},
+{m:'Barang di Rumah',t:'อุปกรณ์ในครัว เฟอร์นิเจอร์ เครื่องเขียน',a:[{name:'Teka huruf: alat dapur',type:scramble,data:SCR},{name:'Susun ikut kategori',type:sortg,bins:['Peralatan Dapur','Perabotan Rumah','Alat Tulis'],data:HSORT,why:WHY.rumah,limit:12},{name:'Padankan',type:match,data:[...DAPUR,...PERABOT,...ALAT]},{name:'Faham dialog Ali & Sara',type:mcq,data:Q7}]},
+{m:'Arah',t:'ทิศทางและการบอกทาง',a:[{name:'Kemudi ke sasaran',type:mapA},{name:'Ikut arahan',type:mapB},{name:'Padankan kosa kata',type:match,data:ARAH},{name:'Kuiz bertanya arah',type:mcq,data:Q8}]}];
+
+/* ---------- lesson notes (from attached course materials) ---------- */
+const sk=t=>`<button class="spk s" data-say="${esc(t)}" aria-label="Dengar ${esc(t)}">${SPK}</button>`;
+const NT=(head,rows,say=0)=>`<div class="scroll"><table class="nt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i===say?`<span class="ms">${c}</span>${sk(c.replace(/<[^>]+>/g,''))}`:c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const NL=a=>`<ul class="nl">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const NDLG=(t,lines)=>`<div class="dlg"><h5>${t}</h5>${lines.map(([w,m,th])=>`<div class="ln"><b>${w}</b><div><span class="ms">${m}</span> ${sk(m)}${th?`<span class="th">${th}</span>`:''}</div></div>`).join('')}</div>`;
+const NS=(t,body)=>`<section class="ns"><h4>${t}</h4>${body}</section>`;
+const PAT=a=>`<div class="pat">${a.map(x=>`<div>${x}</div>`).join('')}</div>`;
+
+const NOTES={
+'Sistem Ejaan':[
+NS('Vokal (สระ)',NL(['Bunyi vokal ialah bunyi yang dihasilkan melalui pergerakan lidah dan ruang udara dibuka bebas dengan getaran pita suara (Phaitoon, 2008:37).','Bunyi vokal juga adalah bunyi bersuara, iaitu ketika menghasilkan bunyi tersebut pita suara digetarkan.','Klasifikasi vokal ditentukan dengan kedudukan lidah dan bentuk bibir. Ini melibatkan rongga mulut semasa melafazkannya.','Bentuk bibir dan saiz rongga mulut menentukan sama ada bunyi vokal yang dilafazkan dalam keadaan terbuka, separuh terbuka separuh sempit atau pun luas.','Kedudukan lidah menentukan vokal depan, belakang atau tengah. Manakala bentuk bibir dan saiz rongga mulut pula menentukan jenis vokal.'])),
+NS('Huruf vokal dalam bahasa Melayu (6 bunyi)',NT(['Fonem','Huruf besar','Huruf kecil','Sebutan dalam bahasa Thai'],[['/a/','A','a','อา'],['/e/','E','e','เอ'],['/ə/','E','e','เ-อ'],['/i/','I','i','อี'],['/o/','O','o','โอ'],['/u/','U','u','อู']],-1)),
+NS('Konsonan (พยัญชนะ)',NL(['Bunyi konsonan ialah bunyi yang dihasilkan melalui proses pergerakan organ di dalam rongga mulut dengan pemaksaan udara sama ada pita suara digetarkan atau tidak (Phaitoon, 2008:37).','Terdapat dua jenis bunyi konsonan, iaitu <b>19 konsonan asli</b> dan <b>8 konsonan pinjaman</b>.','<b>Konsonan asli:</b> p, b, t, d, k, g, ʔ, c, j, s, h, r, m, n, ny, ng, l, w, y','<b>Konsonan pinjaman:</b> f, v, th, dh, z, sy, kh, gh'])),
+NS('Contoh konsonan pinjaman dan sumber pinjamannya',NT(['No','Huruf Arab','Huruf','Perkataan','Tengah perkataan','Akhir perkataan','Sumber'],[['1.','ف','f','fikir','tafsir','maaf','Arab'],['2.','ۏ','v','vot','novel','-','Inggeris'],['3.','ش','sy','syarat (sharat)','mesyuarat (meshuarat)','skuasy (skuash)','Arab / Inggeris'],['4.','ض','dh','darab (dharab)','kadi (kadhi)','haid','Arab'],['5.','ز','z','zaman','lazat (ladzat)','lafaz','Arab'],['6.','خ','kh','khabar','akhir','tarikh','Arab'],['7.','غ','gh','ghaib','loghat','baligh','Arab'],['8.','ث','th','selasa (thalatha)','misal (mithal)','bahas (bahath)','Arab']],-1)),
+NS('Huruf konsonan dalam bahasa Melayu','<p>Huruf konsonan dalam bahasa Melayu dapat dibahagikan kepada dua golongan, iaitu <b>konsonan tunggal</b> dan <b>deretan konsonan satu bunyi</b>.</p><h5 class="sub">Konsonan tunggal (อักษรพยัญชนะรูปเดียว)</h5>'+NT(['Huruf besar','Huruf kecil','IPA','Nama (Malaysia)','Nama (Indonesia)'],[['B','b','/b/','บี','เบ'],['C','c','/tʃ/','สี','เส'],['D','d','/d/','ดี','เด'],['F','f','/f/','เอ็ฟ','เอ็ฟ'],['G','g','/g/','ยี','เฆ'],['H','h','/h/','เอ็จ','เอ็จ'],['J','j','/dʒ/','เย','เย'],['K','k','/k/','เก','กา'],['L','l','/l/','เอล','เอ็ล'],['M','m','/m/','เอ็ม','เอ็ม'],['N','n','/n/','เอ็น','เอ็น'],['P','p','/p/','ปี','เป'],['Q','q','/q/','กิว','กี'],['R','r','/r/','อัร','เอิร'],['S','s','/s/','เอ็ส','เอ็ส'],['T','t','/t/','ตี','เต'],['V','v','/v/','วี','เฟ'],['W','w','/w/','ดับบลิว','เว'],['X','x','/x/','เอ็กส','เอ็กส'],['Y','y','/j/','วาย','เอ'],['Z','z','/z/','เซ็ตฺ','เซ็ตฺ']],-1)+'<h5 class="sub">Deretan konsonan satu bunyi (อักษรพยัญชนะรูปคู่)</h5>'+NT(['Huruf besar','Huruf kecil','IPA','Nama (Malaysia)','Nama (Indonesia)'],[['Gh','gh','/ɣ/','ยี-เอ็จ','เฆ-ฮา'],['Kh','kh','/x/','เก-เอ็จ','กา-ฮา'],['Ng','ng','/ŋ/','เอ็น-ยี','เอ็น-เฆ'],['Ny','ny','/ɲ/','เอ็น-วาย','เอ็น-เอ'],['Sy','sy','/ʃ/','เอ็ส-วาย','เอ็ส-เอ']],-1)),
+NS('Diftong (สระประสม)',NL(['Bunyi diftong adalah bunyi geluncuran. Bunyi ini dihasilkan dengan geluncuran dua bunyi vokal, iaitu dari satu bunyi vokal yang pertama menggeluncur ke bunyi vokal yang kedua.','Ini bererti ada dua bunyi vokal yang dibunyikan secara berturut-turut. Sungguhpun begitu, lafaz bunyi vokal yang pertama lebih lantang berbanding dengan bunyi vokal yang kedua.','Bunyi ini dilambangkan dengan dua lambang vokal. Yang pertama menunjukkan keadaan lidah semasa mula melafazkan bunyi vokal yang pertama, manakala vokal kedua menunjukkan keadaan lidah di akhir sebutan.','Bahasa Melayu mempunyai tiga bunyi diftong, iaitu <b>[ai]</b>, <b>[oi]</b> dan <b>[au]</b>.'])+NT(['Diftong','Contoh'],[['ai (อาย)','santai, hurai, sampai, pantai, misai, hairan'],['oi (โอย)','amboi, sekoi, boikot, kaloi, dodoi'],['au (อาว)','pulau, engkau, kalau, beliau, kerbau, hijau']],1)),
+NS('Kepentingan bahasa Melayu',NL(['<b>Bahasa ibunda</b> — lambang dan identiti Melayu yang mesti bertahan dalam membina kedaulatan sesebuah masyarakat.','<b>Bahasa lingua franca</b> — sejak masa kegemilangan zaman kerajaan Melaka sampai sekarang; sebagai bahasa perantaraan di seluruh kepulauan Melayu seperti Indonesia, Malaysia, Brunei, Selatan Thailand, Selatan Filipina dan Pulau Christmas di Australia.','<b>Bahasa pelancongan</b> — perantaraan untuk memudahkan berbicara atau perhubungan dengan pelancong.','<b>Bahasa pendidikan</b> — menguasai ilmu pengetahuan; banyak cendekiawan, universiti terkemuka dan pusat pengajian tinggi di luar alam Melayu menjadikan bahasa Melayu sebagai bahan pembelajaran dan kajian.','<b>Bahasa pekerjaan</b> — untuk berhubung antara negara.','<b>Bahasa mengeratkan hubungan</b> — mengeratkan hubungan antara individu, khususnya di tempat yang menggunakan bahasa Melayu, dan hubungan antara bangsa.','<b>Tekanan antara bangsa</b> — masyarakat sekarang memerlukan penduduknya menguasai pelbagai bahasa dan mengikuti perkembangan teknologi.'])),
+NS('Aktiviti: suku kata dalam bahasa Melayu','<p>Cari perkataan yang mengandungi bunyi huruf di awal, tengah dan akhir kata.</p>'+NT(['Bunyi bahasa','Awal kata','Tengah kata','Akhir kata'],[['A','Ayam','Saya','Mata'],['B','Bapa','Sebar','Sebab'],['C','…','…','…'],['D','…','…','…']],-1))],
+
+'Nombor & Masa':[
+NS('Objektif pembelajaran (วัตถุประสงค์การเรียนรู้)',NL(['Menyebut nombor 1 hingga 100 dalam bahasa Melayu dengan betul.','Menggunakan bilangan bertingkat (ordinal) untuk menyatakan urutan.','Membaca dan menyatakan waktu (jam, minit) dalam bahasa Melayu.','Membentuk ayat mudah yang berkaitan dengan masa dan jumlah.'])),
+NS('1. Nombor asas (หมายเลข)',NT(['Bahasa Melayu','Nombor'],[['satu','1'],['dua','2'],['tiga','3'],['empat','4'],['lima','5'],['enam','6'],['tujuh','7'],['lapan','8'],['sembilan','9'],['sepuluh','10'],['sebelas','11'],['dua belas','12'],['dua puluh','20'],['lima puluh','50'],['seratus','100']])+'<p><b>โครงสร้างทั่วไป:</b> 21 → dua puluh satu · 35 → tiga puluh lima · 79 → tujuh puluh sembilan</p>'),
+NS('2. Bilangan bertingkat / ordinal (การนับลำดับ)',NT(['Bahasa Melayu','ความหมาย'],[['pertama','ที่หนึ่ง (first)'],['kedua','ที่สอง (second)'],['ketiga','ที่สาม (third)'],['keempat','ที่สี่ (fourth)'],['kelima','ที่ห้า (fifth)'],['keenam','ที่หก (sixth)'],['ketujuh','ที่เจ็ด (seventh)'],['kelapan','ที่แปด (eighth)'],['kesembilan','ที่เก้า (ninth)'],['kesepuluh','ที่สิบ (tenth)']])+NL(['ใช้ <b>“ke-”</b> นำหน้าเลข → ke + lima = <b>kelima</b>','ใช้บอกลำดับ อันดับ วันในเดือน ฯลฯ'])),
+NS('3. Masa (การบอกเวลา)',NT(['Bahasa Melayu','ความหมาย'],[['jam','ชั่วโมง'],['minit','นาที'],['saat','วินาที'],['pagi','เช้า'],['tengah hari','เที่ยง'],['petang','เย็น'],['malam','กลางคืน']])+'<h5 class="sub">ตัวอย่างการอ่านเวลา</h5>'+NT(['เวลา','Bahasa Melayu'],[['7:00 pagi','pukul tujuh pagi'],['12:30 tengah hari','pukul dua belas tiga puluh tengah hari'],['6:45 petang','pukul enam empat puluh lima petang'],['9:15 malam','pukul sembilan lima belas malam']],1)+PAT(['<b>“Pukul”</b> + เวลา + ช่วงเวลา (pagi / tengah hari / petang / malam)'])),
+NS('Contoh ayat (ตัวอย่างการใช้งาน)',NL(['Saya mempunyai dua puluh buku.','Ali berada di tempat ketiga dalam pertandingan.','Kami bertemu pada pukul lapan pagi.','Majlis bermula pada pukul tiga petang.'].map(x=>`<span class="ms">${x}</span> ${sk(x)}`))),
+NS('Latihan ringkas (แบบฝึกหัดท้ายบท)','<p><b>A. Jawab soalan berikut:</b></p><ol class="nl"><li>Apakah nombor untuk “dua puluh lima”?</li><li>Bagaimana menyebut ‘7:30 pagi’ dalam bahasa Melayu?</li><li>Apakah perkataan untuk bilangan bertingkat ‘ที่หก’?</li></ol><details class="ans"><summary>ดูเฉลย</summary><p>1. 25 · 2. pukul tujuh tiga puluh pagi · 3. keenam</p></details><p><b>B. Latihan tambahan:</b></p>'+NL(['Sebut nombor 1–20.','Nyatakan masa anda bangun pagi dan tidur malam dalam bahasa Melayu.']))],
+
+'Barang di Rumah':[
+NS('Peralatan dapur (อุปกรณ์ในครัว)',NT(['Bahasa Melayu','Bahasa Thai','English'],[['periuk','หม้อ','pot'],['kuali','กระทะ','frying pan'],['sudu','ช้อน','spoon'],['garpu','ส้อม','fork'],['pisau','มีด','knife'],['senduk','ทัพพี','ladle'],['cawan','ถ้วย','cup'],['pinggan','จาน','plate'],['dapur gas','เตาแก๊ส','gas stove'],['peti sejuk','ตู้เย็น','refrigerator']])),
+NS('Perabotan rumah (เฟอร์นิเจอร์)',NT(['Bahasa Melayu','Bahasa Thai','English'],[['kerusi','เก้าอี้','chair'],['meja','โต๊ะ','table'],['katil','เตียงนอน','bed'],['almari','ตู้เสื้อผ้า','wardrobe'],['rak buku','ชั้นวางหนังสือ','bookshelf'],['sofa','โซฟา','sofa'],['langsir','ผ้าม่าน','curtain'],['cermin','กระจก','mirror']])),
+NS('Alat tulis (เครื่องเขียน)',NT(['Bahasa Melayu','Bahasa Thai','English'],[['pensel','ดินสอ','pencil'],['pen','ปากกา','pen'],['pembaris','ไม้บรรทัด','ruler'],['pemadam','ยางลบ','eraser'],['buku nota','สมุดโน้ต','notebook'],['pembuka surat','ที่เปิดจดหมาย','letter opener'],['klip kertas','คลิปหนีบกระดาษ','paper clip'],['gam','กาว','glue']])),
+NS('Alat-alat dapur (จากสไลด์เกมเรียงตัวอักษร)','<p>pisau · periuk · pengisar · singki · peti sejuk · tapis · sudip · sudu · garpu · cawan · mangkuk · pinggan · lesung · kuali · jag · senduk · teko · ketuhar · straw</p><p class="qth">ฝึกสะกดคำเหล่านี้ในกิจกรรม “Teka huruf: alat dapur”</p>'),
+NS('Dialog: Menyediakan barang di rumah dan belajar','<p class="qth">Watak: Ali (pemilik rumah – เจ้าของบ้าน) · Sara (kawan – เพื่อนที่มาช่วย)</p>'+NDLG('',[['Ali','Sara, terima kasih kerana datang membantu saya susun rumah!','ซารา ขอบคุณที่มาช่วยจัดบ้านนะ!'],['Sara','Sama-sama! Mari kita mulakan di dapur dahulu. Awak ada periuk dan kuali?','ไม่เป็นไรค่ะ! เราเริ่มที่ห้องครัวก่อนนะ คุณมีหม้อกับกระทะไหม?'],['Ali','Ya, ada. Ini periuk besar dan kuali kecil.','มีครับ นี่หม้อใบใหญ่กับกระทะใบเล็ก'],['Sara','Bagus. Sudu, garpu dan pinggan simpan di rak ini ya.','ดีเลย ช้อน ส้อม และจาน เก็บไว้ที่ชั้นนี้นะ'],['Ali','Okey. Selepas itu, kita susun sofa dan kerusi di ruang tamu.','โอเค แล้วหลังจากนั้นเราจัดโซฟากับเก้าอี้ที่ห้องนั่งเล่นนะ'],['Sara','Baik! Meja kopi letak di tengah-tengah, langsir gantung di tingkap.','ได้ค่ะ โต๊ะกาแฟตั้งไว้ตรงกลาง ผ้าม่านแขวนที่หน้าต่าง'],['Ali','Seterusnya, mari susun alat tulis di bilik belajar.','ต่อไป จัดเครื่องเขียนที่ห้องเรียนกันเถอะ'],['Sara','Pensel, pen dan pembaris simpan dalam bekas ini. Buku nota letak di rak buku.','ดินสอ ปากกา และไม้บรรทัดเก็บไว้ในกล่องนี้ สมุดโน้ตวางบนชั้นหนังสือ'],['Ali','Terima kasih banyak, Sara. Rumah saya nampak lebih kemas sekarang!','ขอบคุณมากซารา บ้านฉันดูเรียบร้อยขึ้นเยอะเลย!'],['Sara','Sama-sama! Gembira dapat membantu!','ไม่เป็นไรค่ะ ดีใจที่ได้ช่วยนะคะ!']])),
+NS('กิจกรรมเสริมในห้องเรียน',NL(['จับคู่สวมบทบาท เจ้าของบ้าน–ผู้ช่วย','เพิ่มบทพูดเอง เช่น พูดถึงของที่หายไป (cawan hilang, sofa koyak)','ประกวดการแสดงบทสนทนา (mengadakan pertandingan lakonan)']))],
+
+'Hari, Bulan, Tahun':[
+NS('Hari (วัน)',NT(['Bahasa Melayu','ภาษาไทย'],DAYS)),
+NS('Bulan (เดือน)',NT(['Bahasa Melayu','ภาษาไทย'],MONTHS)),
+NS('Tahun (ปี)',NT(['Bahasa Melayu','ภาษาไทย'],[['Tahun ini','ปีนี้'],['Tahun depan','ปีหน้า'],['Tahun lepas','ปีที่แล้ว'],['Abad','ศตวรรษ'],['Dekad','ทศวรรษ (10 ปี)']])+'<p><b>พ.ศ. / ศักราช:</b> Tahun Hijrah (ถ้าเป็นปีฮิจเราะห์) / Tahun Masehi (ถ้าเป็นคริสต์ศักราช)</p>')],
+
+'Bentuk, Warna, Status':[
+NS('Bentuk (รูปทรง)',NT(['Bahasa Melayu','ภาษาไทย'],SHAPES)),
+NS('Warna (สี)',NT(['Bahasa Melayu','ภาษาไทย'],COLORS.map(c=>[c[0],c[1]]))),
+NS('Status (สถานภาพ)',NT(['Bahasa Melayu','ภาษาไทย'],[['Bujang','โสด'],['Berkahwin','แต่งงานแล้ว'],['Bercerai','หย่าร้าง'],['Duda','ชายหม้าย'],['Janda','หญิงหม้าย'],['Bertunang','หมั้น']])),
+NS('หมายเหตุเพิ่มเติม',NL(['คำว่า “สถานะ” ทั่วไปใช้คำว่า “status” (เหมือนภาษาอังกฤษ) ในภาษามลายูสมัยใหม่','การเรียกวัน เดือน และสี นิยมออกเสียงให้สั้น ชัดเจน และไม่ลากเสียงยาว']))],
+
+'Memperkenalkan Diri':[
+NS('Perkataan penting (คำศัพท์สำคัญ)',NT(['Perkataan','Maksud'],V2)),
+NS('Ayat memperkenalkan diri (ประโยคการแนะนำตนเอง)',PAT(['Memperkenalkan …','Nama saya / Saya bernama …………','Umur saya / Saya berumur …(จำนวน)… tahun.','Saya berasal dari …(สถานที่)… .','Saya tinggal di …(สถานที่)… .','Sekarang saya belajar / bekerja di …(สถานที่)… .','Saya belajar jurusan …(ชื่อสาขาวิชา)… fakulti …(ชื่อคณะ)… universiti …(มหาวิทยาลัย)… .'])+'<p class="qth">ลองสร้างบทแนะนำตัวของตนเองได้ในกิจกรรม “Bina perkenalan saya”</p>'),
+NS('Nama fakulti dan jurusan (ชื่อคณะและสาขาวิชา ตามเอกสาร)',Object.keys(FAK).map(f=>`<h5 class="sub">Fakulti ${esc(f)} / ${esc(FAKTH[f])}</h5><p>${FAK[f].map(j=>'Jurusan '+esc(j)).join(' · ')}</p>`).join('')),
+NS('Contoh dialog (ตัวอย่างบทสนทนา)',NDLG('Dialog 1: Di dalam kelas (ในห้องเรียน)',[['Ali','Assalamualaikum. Nama saya Ali. Awak siapa?','อัสสลามุอาลัยกุม ฉันชื่ออาลี คุณชื่ออะไร'],['Siti','Waalaikumussalam. Nama saya Siti. Saya berasal dari Johor.','วาอะลัยกุมุสสลาม ฉันชื่อซิตี ฉันมาจากยะโฮร์'],['Ali','Saya dari Kedah. Selamat berkenalan, Siti!','ฉันมาจากเคดะห์ ยินดีที่ได้รู้จักนะ ซิตี'],['Siti','Selamat berkenalan juga, Ali!','ยินดีที่ได้รู้จักเช่นกัน อาลี']])+NDLG('Dialog 2: Di tempat kerja (ในที่ทำงาน)',[['Farah','Hai, saya Farah. Saya baru mula kerja di sini.','สวัสดี ฉันชื่อฟาระห์ เพิ่งเริ่มทำงานที่นี่ค่ะ'],['Azman','Hai Farah! Saya Azman. Selamat datang ke pasukan kami.','สวัสดี ฟาระห์ ฉันชื่ออัซมาน ยินดีต้อนรับสู่ทีมของเรา'],['Farah','Terima kasih, Azman. Gembira dapat berkerjasama.','ขอบคุณมาก อัซมาน ดีใจที่ได้ร่วมงานกัน'],['Azman','Sama-sama. Nanti saya tunjukkan tempat kerja kita.','เช่นกัน เดี๋ยวฉันจะพาไปดูที่ทำงานของเรานะ']])+NDLG('Dialog 3: แนะนำตัวในกิจกรรมสันทนาการ',[['Nadia','Hai semua! Nama saya Nadia. Saya berasal dari Terengganu.','สวัสดีทุกคน ฉันชื่อนาดียะห์ ฉันมาจากตรังกานู'],['Imran','Hai Nadia! Saya Imran dari Sabah.','สวัสดีนาดียะห์ ฉันชื่ออิมราน มาจากซาบะฮ์'],['Nadia','Seronok dapat bertemu dengan semua di sini.','ดีใจที่ได้พบทุกคนที่นี่'],['Imran','Betul tu! Semoga kita dapat bekerjasama dengan baik.','จริงด้วย หวังว่าเราจะได้ร่วมงานกันอย่างดีนะ']])+NDLG('Dialog 4: แนะนำตัวเมื่อเริ่มคอร์สเรียนใหม่',[['Hafiz','Assalamualaikum. Nama saya Hafiz. Saya baru mendaftar dalam kursus ini.','อัสสลามุอาลัยกุม ฉันชื่อฮาฟิซ เพิ่งสมัครเรียนคอร์สนี้ครับ'],['Amira','Waalaikumussalam. Saya Amira. Selamat datang, Hafiz!','วาอะลัยกุมุสสลาม ฉันชื่ออามีรา ยินดีต้อนรับนะฮาฟิซ'],['Hafiz','Terima kasih, Amira. Harap dapat belajar bersama dengan baik.','ขอบคุณอามีรา หวังว่าเราจะได้เรียนด้วยกันอย่างราบรื่น'],['Amira','Insya-Allah. Mari kita saling membantu.','อินชาอัลลอฮ์ มาช่วยกันเรียนรู้กันนะ']]))],
+
+'Memperkenalkan Orang Lain':[
+NS('Perkataan penting (คำศัพท์สำคัญ)',NT(['Perkataan','Maksud'],V3)),
+NS('Isi kandungan (เนื้อหา)','<p class="ms">Memperkenalkan orang lain ialah proses memperkenalkan seseorang kepada individu atau kumpulan lain. Biasanya, kita memperkenalkan nama, hubungan, dan sedikit maklumat tentang orang tersebut. Dalam budaya Melayu, memperkenalkan orang lain menunjukkan rasa hormat, adab sopan, dan membantu mewujudkan suasana yang mesra.</p><p>การแนะนำผู้อื่น คือ การแนะนำบุคคลหนึ่งให้ผู้อื่นรู้จัก โดยปกติจะมีการบอกชื่อ ความสัมพันธ์ และข้อมูลเบื้องต้นของบุคคลนั้น ในวัฒนธรรมมลายู การแนะนำผู้อื่นถือเป็นการแสดงความเคารพ มารยาท และช่วยสร้างบรรยากาศที่เป็นมิตร</p>'),
+NS('Ayat memperkenalkan kawan (ประโยคการแนะนำเพื่อน)',PAT(['Memperkenalkan kawan saya. Namanya …… / Dia bernama …(ชื่อ)…','Umurnya …… / Dia berumur …(จำนวน)… tahun.','Dia berasal dari …(สถานที่)… .','Dia tinggal di …(สถานที่)… .','Sekarang dia belajar / bekerja di …(สถานที่)… .','Dia belajar jurusan …(ชื่อสาขาวิชา)… fakulti …(ชื่อคณะ)… universiti …(มหาวิทยาลัย)… .'])),
+NS('Ayat memperkenalkan keluarga (ประโยคการแนะนำครอบครัว)',PAT(['Saya mempunyai …(จำนวน)… orang ahli keluarga, iaitu …','Saya mempunyai …… orang adik-beradik.','Saya mempunyai …… orang kakak.','Saya mempunyai …… orang abang.','Saya mempunyai …… orang adik lelaki.','Saya mempunyai …… orang adik perempuan.','Saya sebagai anak …bongsu / sulong / yang kedua…'])),
+NS('Contoh dialog (ตัวอย่างบทสนทนา)',NDLG('Dialog 1: Memperkenalkan rakan kepada rakan (แนะนำเพื่อนให้เพื่อนรู้จัก)',[['Ali','Ini rakan saya, Faizal.','นี่คือเพื่อนของฉัน ไฟซาล'],['Siti','Hai Faizal, saya Siti. Selamat berkenalan!','สวัสดี ไฟซาล ฉันชื่อซิตี ยินดีที่ได้รู้จัก'],['Faizal','Selamat berkenalan, Siti.','ยินดีที่ได้รู้จัก ซิตี']])+NDLG('Dialog 2: Memperkenalkan ahli keluarga (แนะนำสมาชิกในครอบครัว)',[['Amira','Ini adik saya, Aisyah.','นี่คือน้องสาวของฉัน ไอซะห์'],['Nadia','Hai Aisyah! Comelnya awak.','สวัสดี ไอซะห์! น่ารักจังเลย'],['Aisyah','Hai! Terima kasih.','สวัสดี ขอบคุณค่ะ']])+NDLG('Dialog 3: Memperkenalkan dalam majlis rasmi (แนะนำในงานทางการ)',[['Encik Rahman','Ini Encik Zulkifli, Pengarah Projek kita.','นี่คือคุณซุลกิฟลี ผู้อำนวยการโครงการของเรา'],['Puan Aida','Salam kenal, Encik Zulkifli.','ยินดีที่ได้รู้จักค่ะ คุณซุลกิฟลี'],['Encik Zulkifli','Salam kenal, Puan Aida.','ยินดีที่ได้รู้จักเช่นกันครับ คุณอาอิดะห์']])+NDLG('Dialog 4: Memperkenalkan teman sekerja baru (แนะนำเพื่อนร่วมงานใหม่)',[['Zara','Semua, ini Syafiq. Dia baru menyertai jabatan kita.','ทุกคน นี่คือชาฟิก เขาเพิ่งเข้าร่วมแผนกของเรา'],['Syafiq','Hai semua! Saya gembira dapat bekerja di sini.','สวัสดีทุกคน ผมดีใจที่ได้ทำงานที่นี่'],['Rakan-rakan','Selamat datang, Syafiq.','ยินดีต้อนรับนะ ชาฟิก']])),
+NS('Budaya dalam memperkenalkan orang lain (วัฒนธรรมในการแนะนำผู้อื่น)','<p class="ms">Dalam budaya Melayu, apabila memperkenalkan orang lain, sebaiknya sebutkan nama, hubungan (seperti rakan atau keluarga), dan sedikit latar belakang. Dalam majlis rasmi, gunakan bahasa yang lebih formal dan sebut gelaran serta jawatan jika perlu. Senyuman, ucapan salam, dan intonasi suara yang sopan penting untuk mewujudkan suasana yang mesra dan menghormati semua pihak.</p><p>ในวัฒนธรรมมลายู เมื่อต้องแนะนำผู้อื่น ควรกล่าวชื่อ ความสัมพันธ์ (เช่น เพื่อน หรือครอบครัว) และข้อมูลพื้นฐานเล็กน้อย ในงานทางการควรใช้ภาษาที่สุภาพมากขึ้น และระบุคำนำหน้าหรือตำแหน่งงานถ้ามี การยิ้ม การกล่าวทักทาย และการใช้เสียงที่นุ่มนวลสุภาพ เป็นสิ่งสำคัญในการสร้างบรรยากาศที่เป็นมิตรและแสดงความเคารพ</p>')],
+
+'Arah':[
+NS('คำศัพท์พื้นฐานสำหรับการตั้งคำถาม',NT(['Kata tanya','การใช้','Contoh'],[['Apa (อะไร)','ถามชื่อสัตว์ สิ่งของต่าง ๆ','Apakah ini? (นี่คืออะไร) · Apakah warna baju itu? (เสื้อนั้นสีอะไร)'],['Siapa (ใคร)','ใช้ถามชื่อคน','Siapakah nama awak? (คุณชื่ออะไร) · Siapakah orang itu? (คนนั้นคือใคร)']],-1)),
+NS('Arah utama (ทิศทางหลัก)',NT(['Bahasa Melayu','ภาษาไทย'],[['Utara','ทิศเหนือ'],['Selatan','ทิศใต้'],['Timur','ทิศตะวันออก'],['Barat','ทิศตะวันตก']])),
+NS('แกนอ้างอิงรอบตัว — Ke arah mana? (ไปทางไหน)',NT(['Bahasa Melayu','ภาษาไทย'],[['di hadapan','ข้างหน้า'],['di belakang','ข้างหลัง'],['kiri / ke kiri','ซ้าย / ไปทางซ้าย'],['kanan / ke kanan','ขวา / ไปทางขวา'],['di sini','ที่นี่'],['di sana','ที่นั่น'],['di seberang','ตรงข้าม']])),
+NS('การเคลื่อนที่',NT(['Bahasa Melayu','ภาษาไทย'],[['Jalan terus / terus sahaja','ไปตรง (เดินไปข้างหน้า)'],['Belok kiri','เลี้ยวซ้าย'],['Belok kanan','เลี้ยวขวา'],['Pusing balik','เลี้ยวกลับ'],['Pusing kap','เลี้ยวกลับ']])),
+NS('โครงสร้างถนนและจุดสังเกต','<h5 class="sub">จุดเชื่อมต่อ</h5>'+NT(['Bahasa Melayu','ภาษาไทย'],[['Bulatan','วงเวียน'],['Simpang tiga','สามแยก'],['Simpang empat','สี่แยก'],['Selekoh','ทางโค้ง']])+'<h5 class="sub">เส้นทางและจุดสังเกต</h5>'+NT(['Bahasa Melayu','ภาษาไทย'],[['Jalan','ถนน'],['Jalan raya','ทางหลวง'],['Lebuh raya','ทางด่วน'],['Lorong','ซอย'],['Lampu isyarat','ไฟจราจร'],['Lintasan zebra','ทางม้าลาย'],['Jambatan','สะพาน'],['Jejantas','สะพานลอย']])),
+NS('โครงสร้างประโยค: การถามที่ตั้ง',PAT(['Maaf, cik / encik. (ขอโทษครับ/ค่ะ)','Di manakah terletak [ศูนย์การค้า/สถานที่]?','Di manakah [ศูนย์การค้า/สถานที่]?','[ศูนย์การค้า/สถานที่] terletak di mana?'])+`<p>ตัวอย่าง: <span class="ms">Di manakah terletak pusat beli-belah?</span> ${sk('Di manakah terletak pusat beli-belah?')} (ศูนย์การค้าตั้งอยู่ที่ไหน?)</p>`),
+NS('โครงสร้างประโยค: การถามทาง',PAT(['Boleh tunjukkan jalan ke [สถานที่]? (ช่วยบอกทางไป…ได้ไหม?)','Bagaimana boleh saya sampaikan di [สถานที่]? (ฉันจะเดินทางไป…ได้อย่างไร?)'])+`<p>ตัวอย่าง: <span class="ms">Boleh tunjukkan jalan ke pusat beli-belah?</span> ${sk('Boleh tunjukkan jalan ke pusat beli-belah?')} (ช่วยบอกทางไปศูนย์การค้าได้ไหม?)</p>`),
+NS('สรุปข้อมูลสำคัญ',NL(['Utara / Selatan (N/S) = เหนือ / ใต้ · Kiri / Kanan (L/R) = ซ้าย / ขวา','Jalan terus = ไปตรง · Belok = เลี้ยว · Pusing balik = เลี้ยวกลับ','Di manakah …? = ที่ไหน · Boleh tunjukkan jalan ke …? = ช่วยบอกทางไป…']))]};
+
+function notes(a){const u=UNITS[cu];const secs=NOTES[u.m]||[];
+stage().innerHTML=`<div class="top"><h3>Isi pelajaran · เนื้อหา</h3><span class="score">${esc(u.m)}</span></div><p class="inst">อ่านเนื้อหาจากเอกสารประกอบการสอน กดลำโพงเพื่อฟังการออกเสียง แล้วทำกิจกรรมในแท็บถัดไป</p>${secs.length>2?`<nav class="toc">${secs.map((s,i)=>`<a href="#" data-ns="${i}">${s.match(/<h4>(.*?)<\/h4>/)[1]}</a>`).join('')}</nav>`:''}<div class="notes">${secs.join('')}</div><div class="row" style="margin-top:20px"><button class="btn" id="tonext">ไปทำกิจกรรม ›</button></div>`;
+stage().querySelectorAll('[data-ns]').forEach(l=>l.onclick=e=>{e.preventDefault();stage().querySelectorAll('.ns')[+l.dataset.ns].scrollIntoView({behavior:'smooth',block:'start'})});
+$('#tonext').onclick=()=>{go(cu,1);$('#uname').scrollIntoView({behavior:'smooth',block:'start'})}}
+
+{const o=[0,3,6,4,5,1,2,7].map(i=>UNITS[i]);UNITS.length=0;UNITS.push(...o);UNITS.forEach(u=>u.a.unshift({name:'Isi pelajaran',type:notes}))}
+let cu=0,ca=0;const LAST={};
+/* ---------- 10-point score & send to teacher ---------- */
+/* Google Form (prefill): ใส่ลิงก์ฟอร์มและเลข entry ของแต่ละช่อง */
+const FORM={base:'https://docs.google.com/forms/d/e/1FAIpQLSedHJWIRnLKtmAuom3BxB6sQzomUAstYW_97XH7DxlTzPiW0Q/viewform',name:'971595570',id:'553622142',code:'1421502954',units:['','','','','','','','']};
+const FORM_OK=()=>FORM.base&&FORM.name&&FORM.id&&FORM.code&&FORM.units.every(Boolean);const FORM_PLAIN=()=>FORM.base&&!FORM_OK();
+/* รหัสตรวจสอบ: ผูกคะแนนกับรหัสนักศึกษา ถ้าแก้คะแนนในฟอร์ม รหัสจะไม่ตรง */
+const VK=[7919,31,4271];
+const vcode=(id,score)=>{const S=Math.round(score*10),I=Number(String(id).replace(/\D/g,'').slice(-9))%9973;return (S*VK[0]+I*VK[1]+VK[2])%100000};
+const vcodeA=(id,score,no)=>{const S=Math.round(score*10),I=Number(String(id).replace(/\D/g,'').slice(-9))%9973;return (S*VK[0]+I*VK[1]+no*577+VK[2])%100000};
+const actRec=(u,a)=>REC[UNITS[u].m+'|'+UNITS[u].a[a].name];
+const act10=r=>r&&r.n?Math.round(r.k/r.n*100)/10:0;
+const minN=a=>a.data?Math.min(10,a.data.length):10;
+function actBar(){const el=$('#actbar');if(!el)return;const A=UNITS[cu]&&UNITS[cu].a[ca];if(!A||ca===0||!scored(A)){el.innerHTML='';el.hidden=true;return}el.hidden=false;
+const r=actRec(cu,ca)||{k:0,n:0},sc=act10(r),need=Math.max(0,minN(A)-r.n);
+const msg=need>0?`แนะนำให้ตอบอีกอย่างน้อย ${need} ครั้ง คะแนนจะได้สะท้อนความสามารถจริง`:`คะแนนกิจกรรมนี้รวมเข้าคะแนนหน่วย ${cu+1} (ตอนนี้ ${unit10(cu).toFixed(1)} / 10) · บันทึกให้อาจารย์อัตโนมัติ`;
+el.innerHTML=`<div class="ab"><div><span class="qth" style="margin:0">คะแนนกิจกรรมนี้</span><div class="abs">${sc.toFixed(1)} <small>/ 10</small></div><span class="qth" style="margin:0;font-size:13px">ตอบถูก ${r.k} จาก ${r.n} ครั้ง</span></div><span class="sendmsg" style="max-width:46ch">${msg}</span></div>`}
+const UP=[7919,7927,7933,7937,7949,7951,7963,7993];
+const unit10=ui=>{const u=UNITS[ui],sa=u.a.filter(scored);return sa.length?Math.round(sa.reduce((t,a)=>t+act10(REC[u.m+'|'+a.name]),0)/sa.length*10)/10:0};
+const vcodeU=(id,arr)=>{const I=Number(String(id).replace(/\D/g,'').slice(-9))%9973;return (arr.reduce((t,x,i)=>t+Math.round(x*10)*UP[i],0)+I*31+4271)%100000};
+const scored=a=>a.type!==flash&&a.type!==builder&&a.type!==notes;
+function tenScore(){let sum=0,cnt=0;const per=[];UNITS.forEach((u,ui)=>{let us=0,uc=0;u.a.filter(scored).forEach(a=>{const r=REC[u.m+'|'+a.name];const p=r&&r.n?r.k/r.n:0;sum+=p;cnt++;us+=p;uc++});per.push(`U${ui+1}:${uc?Math.round(us/uc*100):0}`)});return{s:cnt?Math.round(sum/cnt*100)/10:0,per:per.join(',')}}
+const unitText=ui=>{const u=UNITS[ui];return u.a.filter(scored).map(a=>{const r=REC[u.m+'|'+a.name];return r&&r.n?`${a.name} ${act10(r).toFixed(1)}/10`:''}).filter(Boolean).join(' | ')};
+function sendBox(){const v=stu();const st=SY.state;let m,c='';if(SY.why&&v.st_n&&/\d{5,}/.test(v.st_i)&&/กรอกชื่อ/.test(SY.why))SY.why='';
+if(st==='off')m='หน้าตัวอย่าง: เปิดผ่านลิงก์เว็บแอปของอาจารย์ คะแนนจึงจะถูกบันทึก';
+else if(st==='init')m='กำลังเชื่อมต่อระบบบันทึกคะแนน…';
+else if(!v.st_n||!/\d{5,}/.test(v.st_i)){m='กรอกชื่อ-สกุลและรหัสนักศึกษาที่ด้านบนของหน้า คะแนนจึงจะถูกบันทึกให้อาจารย์';c='bad'}
+else if(st==='closed'){m='อาจารย์ปิดรับคะแนนแล้ว ยังฝึกทำได้ แต่คะแนนจะไม่ถูกบันทึก';c='bad'}
+else if(st==='saving')m='กำลังบันทึกคะแนน…';
+else if(st==='error'){m='บันทึกไม่สำเร็จ: '+SY.err+' ';c='bad'}
+else m=SY.last?`${SY.manual?'ส่งคะแนนทุกกิจกรรมที่ทำให้อาจารย์เรียบร้อยแล้ว':'บันทึกคะแนนให้อาจารย์แล้ว'} เวลา ${SY.last.toLocaleTimeString('th-TH')} น.`:'พร้อมบันทึก คะแนนจะถูกบันทึกให้อาจารย์อัตโนมัติทุกครั้งที่ตอบ';
+const can=st!=='off'&&st!=='init'&&st!=='closed'&&st!=='saving'&&v.st_n&&/\d{5,}/.test(v.st_i)&&Object.keys(LBL).some(k=>REC[k]&&REC[k].n);
+if(SY.why){m=SY.why;c='bad'}
+return`<div class="sendrow" style="margin:0 0 8px"><button class="btn send" data-sendall="1">ส่งคะแนนให้อาจารย์</button></div><div class="sync ${c}"><b>${st==='ok'&&SY.last?'✓ ':''}${esc(m)}</b>${st==='error'?'<button class="btn g" data-resync="1">ลองบันทึกใหม่</button>':''}${SY.email?`<span class="tenx" style="margin:0">บัญชี ${esc(SY.email)}</span>`:''}</div>`}
+function bindSend(root){root.querySelectorAll('[data-nosend]').forEach(b=>b.onclick=()=>{const m=root.querySelector('.sendmsg');if(m){m.textContent='กรุณากรอกชื่อ-สกุล และรหัสนักศึกษาที่ด้านบนของหน้าก่อนส่งคะแนน';m.className='sendmsg bad'}$('#st_n').scrollIntoView({behavior:'smooth',block:'center'});$(stu().st_n?'#st_i':'#st_n').focus()});
+root.querySelectorAll('[data-nourl]').forEach(b=>b.onclick=()=>{const m=root.querySelector('.sendmsg');if(m){m.textContent='อาจารย์ยังไม่ได้เปิดระบบรับคะแนน ให้กด “คัดลอกสรุปคะแนน” แล้วส่งอาจารย์แทน';m.className='sendmsg bad'}});
+root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent='คัดลอกแล้ว ✓';setTimeout(()=>b.textContent='คัดลอก',1500)},()=>{b.textContent='คัดลอกไม่ได้'})});
+root.querySelectorAll('a.send').forEach(b=>b.onclick=()=>{const m=root.querySelector('.sendmsg');if(m){m.textContent=FORM_OK()?'เปิดแบบฟอร์มแล้ว กรอกอีเมล แล้วกด “ส่ง” ในแบบฟอร์ม · ห้ามแก้ไขช่องคะแนนและรหัสตรวจสอบ มิฉะนั้นคะแนนจะไม่ถูกนับ':'เปิดแบบฟอร์มแล้ว กรอกอีเมลและข้อมูลให้ตรงกับในกล่องนี้ แล้วกด “ส่ง”';m.className='sendmsg ok'}})}
+function mini(){let K=0,N=0,done=0,all=0;const rows=[];
+UNITS.forEach((u,ui)=>{let k=0,n=0;const ar=u.a.map((a,ai)=>{const sc=a.type!==flash&&a.type!==builder&&a.type!==notes;if(sc)all++;const r=REC[u.m+'|'+a.name];if(r&&r.n){k+=r.k;n+=r.n;done++}return{a,ai,r,sc}});K+=k;N+=n;
+const ua=unit10(ui);rows.push(`<button class="sr ut" data-gu="${ui}" data-ga="0"><span>${ui+1}. ${esc(u.m)}</span><span class="nm">${n?k:'–'}</span><span class="nm">${n||'–'}</span><span class="nm">${n?ua.toFixed(1):'–'}</span></button>`);
+ar.forEach(({a,ai,r,sc})=>{if(a.type===notes)return;const p=r&&r.n?Math.round(r.k/r.n*100):0;rows.push(`<button class="sr" data-gu="${ui}" data-ga="${ai}"><span class="an">${esc(a.name)}</span>${sc?`<span class="nm">${r&&r.n?r.k:'–'}</span><span class="nm">${r&&r.n?r.n:'–'}</span><span class="nm">${r&&r.n?`<i class="mb"><i style="width:${p}%"></i></i>${(p/10).toFixed(1)}`:'ยังไม่ทำ'}</span>`:`<span class="nm na">ไม่มีคะแนน (ฝึกฝน)</span>`}</button>`)})});
+const pc=N?Math.round(K/N*100):0;
+$('#mini').innerHTML=`<div class="hd"><b>สรุปคะแนน</b><span>คะแนนรวมเฉลี่ย</span><span class="pc">${tenScore().s} <small>/ 10</small></span><span>ร้อยละที่ตอบถูก ${pc}%</span><span>ตอบถูก ${K} / ${N} ครั้ง</span><span>ทำแล้ว ${done} / ${all} กิจกรรม</span></div>${idCard()}
+<div class="sendrow">${sendBox()}<span class="sendmsg"></span></div><div class="ug8">${UNITS.map((u,i)=>`<div><span>${i+1}. ${esc(u.m)}</span><b>${unit10(i).toFixed(1)}</b></div>`).join('')}</div><p class="tenx">คะแนนบันทึกให้อาจารย์อัตโนมัติ แยกรายกิจกรรม (กิจกรรมละเต็ม 10 = ร้อยละที่ตอบถูก ÷ 10) · ทำต่อจากเครื่องอื่นได้ด้วยรหัสเดิม</p>
+<div class="srt"><div class="sr sh"><span>หน่วย / กิจกรรม</span><span class="nm">Betul</span><span class="nm">Cubaan</span><span class="nm">คะแนน /10</span></div>${rows.join('')}<div class="sr ut tf"><span>Jumlah · รวม</span><span class="nm">${K}</span><span class="nm">${N}</span><span class="nm">${tenScore().s}</span></div></div><div class="row" style="margin-top:12px"><button class="btn g" id="cp">คัดลอกสรุปคะแนน</button><span class="qth" id="msg" style="margin:0"></span></div>`;
+bindSend($('#mini'));$('#cp').onclick=()=>{const v=stu();let t=`ประมวลคะแนน: ภาษามลายูเพื่อการสื่อสาร\nชื่อ-สกุล: ${v.st_n||'-'}\nรหัสนักศึกษา: ${v.st_i||'-'}\nหลักสูตร: ${v.st_p||'-'}\nวันที่: ${new Date().toLocaleString('th-TH')}\n\n`;
+UNITS.forEach((u,ui)=>{let k=0,n=0;const L=u.a.filter(a=>a.type!==notes).map(a=>{const r=REC[u.m+'|'+a.name];if(r&&r.n){k+=r.k;n+=r.n;return`   - ${a.name}: ${r.k}/${r.n} (${Math.round(r.k/r.n*100)}%)`}return`   - ${a.name}: -`});t+=`${ui+1}. ${u.m}: ${n?`${k}/${n} (${Math.round(k/n*100)}%)`:'-'}\n${L.join('\n')}\n`});
+t+=`\nคะแนนรวม: ${tenScore().s} / 10 · ตอบถูก ${K}/${N} (${pc}%) · ทำแล้ว ${done}/${all} กิจกรรม`;
+navigator.clipboard.writeText(t).then(()=>$('#msg').textContent='คัดลอกแล้ว ✓ วางส่งในแชตหรืออีเมลได้',()=>$('#msg').textContent='คัดลอกไม่ได้ ให้แคปหน้าจอแทน')};
+$('#mini').querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>{go(+b.dataset.gu,+b.dataset.ga);$('#uname').scrollIntoView({behavior:'smooth',block:'start'})})}
+function summary(){const rows=[];let K=0,N=0,done=0,all=0;
+UNITS.forEach((u,ui)=>{let k=0,n=0;const ar=u.a.map(a=>{if(a.type!==flash&&a.type!==builder&&a.type!==notes)all++;const r=REC[u.m+'|'+a.name];if(r&&r.n){k+=r.k;n+=r.n;done++}return{a,r}});K+=k;N+=n;
+rows.push(`<tr class="ut"><td>${ui+1}. ${esc(u.m)}</td><td></td><td class="nm">${n?k:'–'}</td><td class="nm">${n||'–'}</td><td class="nm">${n?Math.round(k/n*100)+'%':'–'}</td></tr>`);
+ar.filter(x=>x.a.type!==notes).forEach(({a,r})=>rows.push(`<tr><td></td><td>${esc(a.name)}</td><td class="nm">${r&&r.n?r.k:'–'}</td><td class="nm">${r&&r.n?r.n:'–'}</td><td class="nm">${r&&r.n?`<span class="bar"><i style="width:${Math.round(r.k/r.n*100)}%"></i></span>${Math.round(r.k/r.n*100)}%`:'–'}</td></tr>`))});
+const pc=N?Math.round(K/N*100):0;
+stage().innerHTML=`<div class="top"><h3>Ringkasan markah</h3></div>${idCard()}
+<div class="tot"><div><div class="big">${tenScore().s}<span style="font-size:22px"> / 10</span></div><div class="qth" style="margin:0">คะแนนรวม</div></div><div><div class="big">${pc}%</div><div class="qth" style="margin:0">ตอบถูก ${K} จาก ${N} ครั้ง</div></div><div><div class="big">${done}<span style="font-size:22px"> / ${all}</span></div><div class="qth" style="margin:0">กิจกรรมที่ทำแล้ว</div></div></div>
+<div class="meter"><i style="width:${pc}%"></i></div>
+<p class="inst">นับทุกครั้งที่ตอบ (Betul = ตอบถูก, Cubaan = จำนวนครั้งที่ตอบ) ในกิจกรรมที่ให้คะแนน · บัตรคำและการสร้างบทแนะนำตัวไม่นับคะแนน · กิจกรรมที่ทำซ้ำจะรวมคะแนนสะสม</p>
+<div class="scroll"><table class="sum"><thead><tr><th>Unit</th><th>Aktiviti</th><th class="nm">Betul</th><th class="nm">Cubaan</th><th class="nm">%</th></tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr class="ut"><td>Jumlah</td><td></td><td class="nm">${K}</td><td class="nm">${N}</td><td class="nm">${pc}%</td></tr></tfoot></table></div>
+<p class="tenx">ส่งคะแนนให้อาจารย์ได้ที่ปุ่มสีเหลืองในกล่อง “สรุปคะแนน” ท้ายหน้า</p><div class="row" style="margin-top:12px"><button class="btn g" id="cp">Salin ringkasan</button><button class="btn g" id="rs">Padam rekod</button><span class="qth" id="msg" style="margin:0"></span></div>`;
+$('#cp').onclick=()=>{const v=stu();let t=`ประมวลคะแนน: ภาษามลายูเพื่อการสื่อสาร\nชื่อ-สกุล: ${v.st_n||'-'}\nรหัสนักศึกษา: ${v.st_i||'-'}\nหลักสูตร: ${v.st_p||'-'}\nวันที่: ${new Date().toLocaleString('th-TH')}\n\n`;
+UNITS.forEach((u,ui)=>{let k=0,n=0;const L=u.a.filter(a=>a.type!==notes).map(a=>{const r=REC[u.m+'|'+a.name];if(r&&r.n){k+=r.k;n+=r.n;return`   - ${a.name}: ${r.k}/${r.n} (${Math.round(r.k/r.n*100)}%)`}return`   - ${a.name}: -`});t+=`${ui+1}. ${u.m}: ${n?`${k}/${n} (${Math.round(k/n*100)}%)`:'-'}\n${L.join('\n')}\n`});
+t+=`\nคะแนนรวม: ${tenScore().s} / 10 · ตอบถูก ${K}/${N} (${pc}%) · ทำแล้ว ${done}/${all} กิจกรรม`;
+navigator.clipboard.writeText(t).then(()=>$('#msg').textContent='คัดลอกแล้ว ✓ วางส่งในแชตหรืออีเมลได้',()=>$('#msg').textContent='คัดลอกไม่ได้ ให้แคปหน้าจอแทน')};
+let arm=false;$('#rs').onclick=()=>{if(!arm){arm=true;$('#rs').textContent='กดอีกครั้งเพื่อยืนยันการลบ';$('#rs').style.background='var(--badbg)';return}REC={};saveRec();summary();mini()}}
+function go(u,a){cu=u;ca=a;S={};mini();const SUM=u===UNITS.length;try{history.replaceState(null,'','#u'+(u+1))}catch(e){}
+$('#units').innerHTML=UNITS.map((x,i)=>`<button role="tab" aria-selected="${i===u}" data-u="${i}"><b>${i+1}. ${esc(x.m)}</b><span>${esc(x.t)}</span></button>`).join('');
+$('#units').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>go(+b.dataset.u,0));
+if(SUM){$('#uname').textContent='Ringkasan Markah';$('#uth').textContent='ประมวลคะแนนทุกหน่วย';$('#acts').innerHTML='';summary()}
+else{$('#uname').textContent=UNITS[u].m;$('#uth').textContent=UNITS[u].t;
+if(a>0)LAST[u]=a;const isN=a===0;const n=UNITS[u].a.length-1;
+$('#acts').innerHTML=`<div class="mode" role="tablist" aria-label="เนื้อหาหรือกิจกรรม"><button role="tab" class="md" aria-selected="${isN}" data-a="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><span><b>เนื้อหา</b><small>Isi pelajaran · อ่านก่อน</small></span></button><button role="tab" class="md" aria-selected="${!isN}" data-a="${LAST[u]||1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span><b>กิจกรรม</b><small>Aktiviti · ${n} กิจกรรม</small></span></button></div>`+(isN?'':`<div class="acts2" role="tablist" aria-label="Aktiviti">${UNITS[u].a.map((x,i)=>i?`<button role="tab" aria-selected="${i===a}" data-a="${i}"><span class="no">${i}</span>${esc(x.name)}</button>`:'').join('')}</div>`);
+$('#acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>go(cu,+b.dataset.a));
+const act=UNITS[u].a[a];act.type(act);actBar()}
+const sel=$('#units [aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'})}
+
+/* ---------- auto-save to teacher's Google Sheet (Apps Script) ---------- */
+const LBL={};UNITS.forEach((u,ui)=>u.a.forEach((a,ai)=>{if(scored(a))LBL[u.m+'|'+a.name]=`${ui+1}.${ai} ${a.name}`}));
+const GS=!!(window.google&&google.script&&google.script.run);
+var SY={state:GS?'init':'off',email:'',open:true,last:null,err:'',pend:new Set()};
+const gcall=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e&&e.message?e.message:String(e)))[fn](...a));
+let stmr=null,ptmr=null,busy=false;
+function queueSync(key){if(!GS)return;SY.manual=false;SY.why='';SY.pend.add(key);clearTimeout(stmr);stmr=setTimeout(flush,1200)}
+async function flush(){if(!GS||SY.state==='init'||busy)return;const v=stu();
+ if(!v.st_n||!/\d{5,}/.test(v.st_i)){mini();return}
+ if(!SY.open){SY.state='closed';mini();return}
+ if(!SY.pend.size)return;busy=true;const keys=[...SY.pend];SY.pend.clear();SY.state='saving';SY.err='';mini();
+ for(const k of keys){const r=REC[k];if(!r||!r.n||!LBL[k])continue;try{await gcall('saveScore',LBL[k],r.k,r.n,v.st_n,v.st_i);SY.last=new Date()}catch(e){SY.err=String(e);SY.pend.add(k)}}
+ busy=false;SY.state=SY.err?'error':'ok';mini();if(SY.pend.size&&!SY.err)flush()}
+function profChanged(){if(!GS)return;clearTimeout(ptmr);ptmr=setTimeout(()=>{const v=stu();if(!v.st_n||!/\d{5,}/.test(v.st_i))return;gcall('saveProfile',v.st_n,v.st_i).catch(()=>{});
+ Object.keys(LBL).forEach(k=>{if(REC[k]&&REC[k].n)SY.pend.add(k)});flush()},1500)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-resync]'))flush();if(e.target.closest('[data-sendall]')){const v=stu(),has=Object.keys(LBL).some(k=>REC[k]&&REC[k].n);
+ if(!GS){SY.why='ส่งไม่ได้: ต้องเปิดหน้านี้จากลิงก์เว็บแอปของอาจารย์ (script.google.com) ไฟล์ที่เปิดดูตรง ๆ ส่งคะแนนไม่ได้';mini();return}
+ if(!v.st_n||!/\d{5,}/.test(v.st_i)){SY.why='ส่งไม่ได้: กรอกชื่อ-สกุลและรหัสนักศึกษา (อย่างน้อย 5 หลัก) ที่ด้านบนของหน้าก่อน';mini();$(v.st_n?'#st_i':'#st_n').focus();return}
+ if(!has){SY.why='ยังไม่มีคะแนนให้ส่ง: กดปุ่ม “กิจกรรม” แล้วทำกิจกรรมอย่างน้อย 1 กิจกรรมก่อน';mini();return}
+ if(SY.state==='init'){SY.why='กำลังเชื่อมต่อระบบ รอสักครู่แล้วกดอีกครั้ง';mini();return}
+ if(SY.state==='closed'){SY.why='อาจารย์ปิดรับคะแนนแล้ว';mini();return}
+ SY.why='';Object.keys(LBL).forEach(k=>{if(REC[k]&&REC[k].n)SY.pend.add(k)});SY.manual=true;flush()}});
+if(GS){gcall('getInit',stu().st_i).then(r=>{SY.email=r.email||'';SY.open=r.open!==false;
+ const P=r.profile||{};[['st_n',P.name],['st_i',P.sid]].forEach(([id,val])=>{const el=$('#'+id);if(val&&!el.value){el.value=val;try{localStorage.setItem('bmk_'+id,val)}catch(e){}}});
+ const inv=Object.fromEntries(Object.entries(LBL).map(([k,l])=>[l,k]));const sv=r.rec||{};
+ Object.entries(sv).forEach(([l,x])=>{const k=inv[l];if(k&&x&&x.n&&(!REC[k]||x.n>=REC[k].n))REC[k]={k:x.k,n:x.n}});
+ Object.entries(LBL).forEach(([k,l])=>{const loc=REC[k];if(loc&&loc.n&&(!sv[l]||loc.n>sv[l].n))SY.pend.add(k)});
+ saveRec();SY.state=SY.open?'ok':'closed';mini();actBar();flush()}).catch(e=>{SY.state='error';SY.err=String(e);mini()})}
+const h=/^#u(\d)$/.exec(location.hash);go(h&&+h[1]>=1&&+h[1]<=UNITS.length?+h[1]-1:0,0);
+}
+</script>
+</body>
+</html>
